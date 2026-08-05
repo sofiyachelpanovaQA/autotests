@@ -1,21 +1,15 @@
 package iteration1;
 
-import io.restassured.RestAssured;
-import io.restassured.filter.log.RequestLoggingFilter;
-import io.restassured.filter.log.ResponseLoggingFilter;
-import io.restassured.http.ContentType;
-import io.restassured.specification.RequestSpecification;
-import models.LoginUserRequest;
-import org.apache.http.HttpStatus;
+import generators.RandomModelGenerator;
+import models.request_models.CreateUserRequestModel;
+import models.request_models.LoginUserRequestModel;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.BeforeAll;
-import requests.AdminLoginUserRequest;
+import requests.skelethon.Endpoint;
+import requests.skelethon.requesters.CrudRequester;
 import specs.RequestSpecs;
 import specs.ResponseSpecs;
-
-import java.net.http.HttpClient;
-import java.util.List;
+import steps.AdminSteps;
 
 import static io.restassured.RestAssured.given;
 
@@ -23,15 +17,39 @@ public class LoginUserTest {
 
     @Test
     public void adminCanGenerateAthTokenTest() {
-        LoginUserRequest userRequest = LoginUserRequest.builder()
+        LoginUserRequestModel userRequest = LoginUserRequestModel.builder()
                 .username("admin")
                 .password("admin")
                 .build();
 
-        new AdminLoginUserRequest(RequestSpecs.unauthSpec(),
+        new CrudRequester(
+                RequestSpecs.unauthSpec(),
+                Endpoint.LOGIN,
                 ResponseSpecs.requestReturnsOK())
-                .post(userRequest);
+                .post(userRequest)
+                .header("Authorization", Matchers.notNullValue());
 
     }
 
+    @Test
+    public void userCanGenerateAuthTokenTest() {
+        CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
+        long userId = AdminSteps.createUser(user).getId();
+
+        try {
+            new CrudRequester(
+                    RequestSpecs.unauthSpec(),
+                    Endpoint.LOGIN,
+                    ResponseSpecs.requestReturnsOK())
+                    .post(LoginUserRequestModel.builder()
+                            .username(user.getUsername())
+                            .password(user.getPassword())
+                            .build())
+                    .header("Authorization", Matchers.notNullValue());
+        } finally {
+            AdminSteps.deleteUser(userId);
+        }
+
+
+    }
 }

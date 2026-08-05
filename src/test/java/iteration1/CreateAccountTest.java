@@ -1,32 +1,33 @@
 package iteration1;
 
-import io.restassured.RestAssured;
-import io.restassured.filter.log.RequestLoggingFilter;
-import io.restassured.filter.log.ResponseLoggingFilter;
-import models.CreateUserRequest;
-import org.junit.jupiter.api.BeforeAll;
+import generators.RandomModelGenerator;
+import models.request_models.CreateUserRequestModel;
+import models.response_models.AccountsResponseModel;
+import models.response_models.UsersResponseModel;
 import org.junit.jupiter.api.Test;
-import requests.AdminCreateUserRequest;
-import specs.RequestSpecs;
-import specs.ResponseSpecs;
+import steps.AdminSteps;
+import steps.UserSteps;
 
-import java.util.List;
+public class CreateAccountTest extends BaseTest {
 
-public class CreateAccountTest {
+    @Test
+    public void userCanCreateAccountTest() {
+        CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
+        long userId = AdminSteps.createUser(user).getId();
+        long accountId = UserSteps.createAccount(user).getId();
+        UsersResponseModel[] users = AdminSteps.getUsers();
 
-        @Test
-        public void userCanCreateAccountTest() {
-            CreateUserRequest userRequest = CreateUserRequest.builder()
-                    .username("kate2000111")
-                    .password("Kate2000#")
-                    .build();
-
-            // создание пользователя
-            new AdminCreateUserRequest(
-                    RequestSpecs.adminSpec(),
-                    ResponseSpecs.entityWasCreated())
-                    .post(userRequest);
+        try {
+            softly.assertThat(users)
+                    .flatExtracting(UsersResponseModel::getAccounts)
+                    .extracting(AccountsResponseModel::getId)
+                    .contains(accountId);
+        } finally {
+            AdminSteps.deleteUser(userId);
         }
+
     }
+
+}
 
 

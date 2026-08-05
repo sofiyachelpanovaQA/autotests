@@ -1,81 +1,108 @@
 package iteration1;
 
-import io.restassured.RestAssured;
-import io.restassured.filter.log.RequestLoggingFilter;
-import io.restassured.filter.log.ResponseLoggingFilter;
-import io.restassured.http.ContentType;
-import org.apache.http.HttpStatus;
-import org.hamcrest.Matchers;
-import org.junit.jupiter.api.BeforeAll;
+import generators.InvalidPasswordType;
+import generators.InvalidUsernameType;
+import generators.RandomData;
+import generators.RandomModelGenerator;
+import models.request_models.CreateUserRequestModel;
+import models.response_models.CreateUserResponseModel;
+import models.response_models.UsersResponseModel;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import requests.skelethon.Endpoint;
+import requests.skelethon.requesters.CrudRequester;
+import specs.RequestSpecs;
+import specs.ResponseSpecs;
+import steps.AdminSteps;
 
-import java.util.List;
 import java.util.stream.Stream;
 
-import static io.restassured.RestAssured.given;
 
-public class CreateUserTest {
-    @BeforeAll
-    public static void setupRestAssured() {
-        RestAssured.filters(
-                List.of(new RequestLoggingFilter(),
-                        new ResponseLoggingFilter())
-        );
-    }
+public class CreateUserTest extends BaseTest {
 
     @Test
     public void adminCanCreateUserWithCorrectData() {
-        //создание пользователя
-        given()
-                .contentType(ContentType.JSON)
-                .accept(ContentType.JSON)
-                .header("Authorization", "Basic YWRtaW46YWRtaW4=")
-                .body(""" 
-                {
-                    "username": "kate10106",
-                    "password":"Kate1010!",
-                    "role": "USER"
-                }
-                """)
-                .post("http://localhost:4111/api/v1/admin/users")
-                .then()
-                .assertThat()
-                .statusCode(HttpStatus.SC_CREATED)
-                .body("username", Matchers.equalTo("kate10106"))
-                .body("password", Matchers.not(Matchers.equalTo("Kate1010!")))
-                .body("role", Matchers.equalTo("USER"));
+        CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
+        CreateUserResponseModel createUserResponse = AdminSteps.createUser(user);
+        try {
+            softly.assertThat(createUserResponse)
+                    .usingRecursiveComparison()
+                    .ignoringFields("id", "password", "name", "accounts")
+                    .isEqualTo(user);
+
+            softly.assertThat(createUserResponse.getPassword()).isNotEqualTo(user.getPassword());
+            softly.assertThat(createUserResponse.getId()).isNotNull();
+            softly.assertThat(createUserResponse.getAccounts()).isEmpty();
+
+            UsersResponseModel[] users = AdminSteps.getUsers();
+
+            softly.assertThat(users).extracting(UsersResponseModel::getId).contains(createUserResponse.getId());
+        } finally {
+            AdminSteps.deleteUser(createUserResponse.getId());
+        }
     }
 
-    public static Stream<Arguments> userInvalidData() {
+
+    public static Stream<Arguments> usernameInvalidData() {
         return Stream.of(
-                Arguments.of("ab", "Password!33", "USER", "username", "Username must be between 3 and 15 characters"),
-                Arguments.of("abc$", "Password33$", "USER", "username", "Username must contain only letters, digits, dashes, underscores, and dots")
+                Arguments.of(RandomData.getInvalidUsername(InvalidUsernameType.BLANK), InvalidUsernameType.BLANK),
+                Arguments.of(RandomData.getInvalidUsername(InvalidUsernameType.TOO_SHORT), InvalidUsernameType.TOO_SHORT),
+                Arguments.of(RandomData.getInvalidUsername(InvalidUsernameType.TOO_LONG), InvalidUsernameType.TOO_LONG),
+                Arguments.of(RandomData.getInvalidUsername(InvalidUsernameType.INVALID_SYMBOL), InvalidUsernameType.INVALID_SYMBOL),
+                Arguments.of(RandomData.getInvalidUsername(InvalidUsernameType.WITH_SPACES), InvalidUsernameType.WITH_SPACES)
         );
     }
 
-    @MethodSource("userInvalidData")
+    @MethodSource("usernameInvalidData")
     @ParameterizedTest
-    public void adminCanNotCreateUserWithInvalidData(String username, String password, String role, String errorKey, String errorValue) {
-        String requestBody = String.format(
-                """
-                        {
-                        "username": "%s",
-                        "password": "%s",
-                        "role": "%s"
-                        }
-                        """, username, password, role);
-        given()
-                .contentType(ContentType.JSON)
-                .accept(ContentType.JSON)
-                .header("Authorization", "Basic YWRtaW46YWRtaW4=")
-                .body(requestBody)
-                .post("http://localhost:4111/api/v1/admin/users")
-                .then()
-                .assertThat()
-                .statusCode(HttpStatus.SC_BAD_REQUEST)
-                .body(errorKey, Matchers.equalTo(errorValue));
+    public void adminCanNotCreateUserWithInvalidUsername(String username, InvalidUsernameType type) {
+        CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
+        user.setUsername(username);
+        int usersCountBefore = AdminSteps.getUsers().length;
+
+        new CrudRequester(
+                RequestSpecs.adminSpec(),
+                Endpoint.ADMIN_CREATE_USER,
+                ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectUsername(type))
+                .post(user);
+
+        int usersCountAfter = AdminSteps.getUsers().length;
+
+        softly.assertThat(usersCountAfter).isEqualTo(usersCountBefore);
+
     }
+
+    public static Stream<Arguments> passwordInvalidData() {
+        return Stream.of(
+                Arguments.of(RandomData.getInvalidPassword(InvalidPasswordType.NO_DIGIT)),
+                Arguments.of(RandomData.getInvalidPassword(InvalidPasswordType.NO_LOWERCASE)),
+                Arguments.of(RandomData.getInvalidPassword(InvalidPasswordType.NO_SPECIAL)),
+                Arguments.of(RandomData.getInvalidPassword(InvalidPasswordType.NO_UPPERCASE)),
+                Arguments.of(RandomData.getInvalidPassword(InvalidPasswordType.NO_LOWERCASE)),
+                Arguments.of(RandomData.getInvalidPassword(InvalidPasswordType.WITH_SPACES)),
+                Arguments.of(RandomData.getInvalidPassword(InvalidPasswordType.BLANK))
+        );
+    }
+
+    @MethodSource("passwordInvalidData")
+    @ParameterizedTest
+    public void adminCanNotCreateUserWithInvalidPassword(String password) {
+        CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
+        user.setPassword(password);
+        int usersCountBefore = AdminSteps.getUsers().length;
+
+        new CrudRequester(
+                RequestSpecs.adminSpec(),
+                Endpoint.ADMIN_CREATE_USER,
+                ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectPassword())
+                .post(user);
+
+        int usersCountAfter = AdminSteps.getUsers().length;
+        softly.assertThat(usersCountAfter).isEqualTo(usersCountBefore);
+
+    }
+
+
 }

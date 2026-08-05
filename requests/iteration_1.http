@@ -21,18 +21,24 @@ Content-Type: application/json
 ### Positive: User1 can create new bank account
 POST http://localhost:4111/api/v1/accounts
 Content-Type: application/json
-authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
 
 
 ### Positive: User1 can deposit money into his account (5000 rub)
 POST http://localhost:4111/api/v1/accounts/deposit
 Content-Type: application/json
-authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
 
 {
-  "id": 1,
-  "balance": 5000
+  "id": 19,
+  "balance": 5001
 }
+//Unauthorized access to account
+
+### Positive: User1 can get his transactions
+GET http://localhost:4111/api/v1/accounts/19/transactions
+Content-Type: application/json
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
 
 ### Positive: User1 can deposit money into his account (0.01 rub)
 POST http://localhost:4111/api/v1/accounts/deposit
@@ -47,12 +53,12 @@ authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
 ### Positive: User1 can transfer money to his another deposit
 POST http://localhost:4111/api/v1/accounts/transfer
 Content-Type: application/json
-authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
 
 {
-  "senderAccountId": 1,
-  "receiverAccountId": 2,
-  "amount": 50
+  "senderAccountId": 19,
+  "receiverAccountId": 20,
+  "amount": 10000
 }
 
 ### Positive: User can transfer money to another user2's deposit
@@ -69,10 +75,10 @@ authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
 ### Positive: User can change profile name
 PUT http://localhost:4111/api/v1/customer/profile
 Content-Type: application/json
-authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
 
 {
-  "name": "Cоня Мармеладова"
+  "name": "gBbifprEmHZ"
 }
 
 ### Positive: User can change profile name (double name)
@@ -200,5 +206,16 @@ Content-Type: application/json
 authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
 
 {
-  "name": ""
+  "name": "gBbifprEmHZ bemLxdr"
 }
+
+### Get customer accounts
+GET http://localhost:4111/api/v1/customer/accounts
+Content-Type: application/json
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
+
+### Get customer profile
+GET http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
+
