@@ -1,4 +1,4 @@
-package iteration2.deposit_by_user;
+package iteration2;
 
 import generators.*;
 import iteration1.BaseTest;
@@ -193,7 +193,7 @@ public class TransferMoneyUserTest extends BaseTest {
 
 
     @Test
-    public void userCanNotTransferMoneyBetweenHisAccountsMultiplyTimes() {
+    public void userCanTransferMoneyBetweenHisAccountsMultiplyTimes() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
         long userId = AdminSteps.createUser(user).getId();
         long firstAccountId = UserSteps.createAccount(user).getId();

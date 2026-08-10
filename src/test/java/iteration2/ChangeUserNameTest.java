@@ -1,13 +1,11 @@
-package iteration2.deposit_by_user;
+package iteration2;
 
 import generators.InvalidNameType;
-import generators.InvalidUsernameType;
 import generators.RandomData;
 import generators.RandomModelGenerator;
 import iteration1.BaseTest;
 import models.request_models.CreateUserRequestModel;
 import models.request_models.UpdateProfileRequestModel;
-import models.response_models.UpdateProfileResponseModel;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;

@@ -1,4 +1,4 @@
-package iteration2.deposit_by_user;
+package iteration2;
 
 import generators.InvalidAmountType;
 import generators.RandomData;
