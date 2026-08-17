@@ -24,17 +24,13 @@ public class ChangeUserNameTest extends BaseTest {
     @Test
     public void userCanChangeProfile() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        AdminSteps.createUser(user);
         UpdateProfileRequestModel request = RandomModelGenerator.generate(UpdateProfileRequestModel.class);
-        try {
-            new UserSteps(user).updateProfile(request);
 
-            softly.assertThat(new UserSteps(user).getProfile().getName())
-                    .isEqualTo(request.getName());
+        new UserSteps(user).updateProfile(request);
 
-    } finally {
-            AdminSteps.deleteUser(userId);
-        }
+        softly.assertThat(new UserSteps(user).getProfile().getName())
+                .isEqualTo(request.getName());
     }
 
     public static Stream<Arguments> nameInvalidData() {
@@ -62,19 +58,13 @@ public class ChangeUserNameTest extends BaseTest {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
         long userId = AdminSteps.createUser(user).getId();
 
-        try {
-            UpdateProfileRequestModel request = RandomModelGenerator.generate(UpdateProfileRequestModel.class);
-            request.setName(name);
+        UpdateProfileRequestModel request = RandomModelGenerator.generate(UpdateProfileRequestModel.class);
+        request.setName(name);
 
-            new CrudRequester(
-                    RequestSpecs.authAsUser(user),
-                    Endpoint.UPDATE_PROFILE,
-                    ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectName()
-            ).put(request);
-
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
-
+        new CrudRequester(
+                RequestSpecs.authAsUser(user),
+                Endpoint.UPDATE_PROFILE,
+                ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectName()
+        ).put(request);
     }
 }

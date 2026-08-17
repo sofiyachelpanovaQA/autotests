@@ -31,173 +31,145 @@ public class DepositMoneyUserTest extends BaseTest {
     @Test
     public void userCanDepositMoneyIntoHisAccount() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long accountId = (new UserSteps(user).createAccount()).getId();
 
-        try {
-            UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            request.setId(accountId);
-            double amount = request.getBalance();
-            UserDepositMoneyResponseModel userDepositMoneyResponse = new UserSteps(user).depositMoney(request);
+        UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        request.setId(accountId);
+        double amount = request.getBalance();
+        UserDepositMoneyResponseModel userDepositMoneyResponse = new UserSteps(user).depositMoney(request);
 
-            TransactionResponseModel transactionFromDepositMoneyResponse = userDepositMoneyResponse.getTransactions().getLast();
+        TransactionResponseModel transactionFromDepositMoneyResponse = userDepositMoneyResponse.getTransactions().getLast();
 
-            softly.assertThat(userDepositMoneyResponse)
-                    .usingRecursiveComparison()
-                    .ignoringFields("accountNumber", "transactions")
-                    .isEqualTo(request);
+        softly.assertThat(userDepositMoneyResponse)
+                .usingRecursiveComparison()
+                .ignoringFields("accountNumber", "transactions")
+                .isEqualTo(request);
 
-            softly.assertThat(transactionFromDepositMoneyResponse.getAmount())
-                    .isEqualTo(amount);
+        softly.assertThat(transactionFromDepositMoneyResponse.getAmount())
+                .isEqualTo(amount);
 
-            TransactionResponseModel transactionFromGetTransactionRequest = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().getLast();
-            softly.assertThat(transactionFromGetTransactionRequest)
-                    .usingRecursiveComparison()
-                    .isEqualTo(transactionFromDepositMoneyResponse);
-
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
-
+        TransactionResponseModel transactionFromGetTransactionRequest = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().getLast();
+        softly.assertThat(transactionFromGetTransactionRequest)
+                .usingRecursiveComparison()
+                .isEqualTo(transactionFromDepositMoneyResponse);
     }
 
     @Test
     public void userCanDepositMoneyMultipleTimes() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long accountId = (new UserSteps(user).createAccount()).getId();
         int repeatCount = RandomUtils.nextInt(0, 10);
 
-        try {
-            UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            request.setId(accountId);
-            double amount = request.getBalance();
 
-            repeat(repeatCount, () -> new UserSteps(user).depositMoney(request));
+        UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        request.setId(accountId);
+        double amount = request.getBalance();
 
-            TransactionResponseModel[] transactions = UserSteps.getTransactions(user, accountId);
-            double actualSum = Arrays.stream(transactions)
-                            .mapToDouble(TransactionResponseModel::getAmount)
-                                    .sum();
+        repeat(repeatCount, () -> new UserSteps(user).depositMoney(request));
 
-            softly.assertThat(actualSum)
-                    .isEqualTo(amount * repeatCount);
+        TransactionResponseModel[] transactions = UserSteps.getTransactions(user, accountId);
+        double actualSum = Arrays.stream(transactions)
+                .mapToDouble(TransactionResponseModel::getAmount)
+                .sum();
 
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
-
+        softly.assertThat(actualSum)
+                .isEqualTo(amount * repeatCount);
     }
 
     @ParameterizedTest
     @ValueSource(doubles = {5000.00, 0.01, 4999.99})
     public void userCanDepositMoneyWithCornerAmounts(double amount) {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long accountId = (new UserSteps(user).createAccount()).getId();
 
-        try {
-            UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            request.setId(accountId);
-            request.setBalance(amount);
+        UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        request.setId(accountId);
+        request.setBalance(amount);
 
-            UserDepositMoneyResponseModel userDepositMoneyResponse = new UserSteps(user).depositMoney(request);
-            TransactionResponseModel transactionFromDepositMoneyResponse = userDepositMoneyResponse.getTransactions().getLast();
+        UserDepositMoneyResponseModel userDepositMoneyResponse = new UserSteps(user).depositMoney(request);
+        TransactionResponseModel transactionFromDepositMoneyResponse = userDepositMoneyResponse.getTransactions().getLast();
 
-            softly.assertThat(userDepositMoneyResponse)
-                    .usingRecursiveComparison()
-                    .ignoringFields("accountNumber", "transactions")
-                    .isEqualTo(request);
+        softly.assertThat(userDepositMoneyResponse)
+                .usingRecursiveComparison()
+                .ignoringFields("accountNumber", "transactions")
+                .isEqualTo(request);
 
-            softly.assertThat(transactionFromDepositMoneyResponse.getAmount())
-                    .isEqualTo(amount);
+        softly.assertThat(transactionFromDepositMoneyResponse.getAmount())
+                .isEqualTo(amount);
 
-
-            TransactionResponseModel transactionFromGetTransactionRequest = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().getLast();
-            softly.assertThat(transactionFromGetTransactionRequest)
-                    .usingRecursiveComparison()
-                    .isEqualTo(transactionFromDepositMoneyResponse);
-
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
-
+        TransactionResponseModel transactionFromGetTransactionRequest = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().getLast();
+        softly.assertThat(transactionFromGetTransactionRequest)
+                .usingRecursiveComparison()
+                .isEqualTo(transactionFromDepositMoneyResponse);
     }
 
     @ParameterizedTest
     @ValueSource(doubles = {0.00, -0.01})
     public void userCanNotDepositLessThanMinAmount(double amount) {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long accountId = (new UserSteps(user).createAccount()).getId();
         int transactionsCountBefore = UserSteps.getTransactions(user, accountId).length;
 
-        try {
-            UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            request.setId(accountId);
-            request.setBalance(amount);
+        UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        request.setId(accountId);
+        request.setBalance(amount);
 
-            new CrudRequester(
-                    RequestSpecs.authAsUser(user),
-                    Endpoint.DEPOSIT,
-                    ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectBalance(InvalidAmountType.LESS_THEN_MIN)
-            ).post(request);
+        new CrudRequester(
+                RequestSpecs.authAsUser(user),
+                Endpoint.DEPOSIT,
+                ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectBalance(InvalidAmountType.LESS_THEN_MIN)
+        ).post(request);
 
-            int transactionsCountAfter = UserSteps.getTransactions(user, accountId).length;
-            softly.assertThat(transactionsCountAfter)
-                    .isEqualTo(transactionsCountBefore);
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
+        int transactionsCountAfter = UserSteps.getTransactions(user, accountId).length;
+        softly.assertThat(transactionsCountAfter)
+                .isEqualTo(transactionsCountBefore);
     }
 
     @ParameterizedTest
     @ValueSource(doubles = {5000.01})
     public void userCanNotDepositMoreThanMaxAmount(double amount) {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long accountId = (new UserSteps(user).createAccount()).getId();
         int transactionsCountBefore = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().size();
 
-        try {
-            UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            request.setId(accountId);
-            request.setBalance(amount);
+        UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        request.setId(accountId);
+        request.setBalance(amount);
 
-            new CrudRequester(
-                    RequestSpecs.authAsUser(user),
-                    Endpoint.DEPOSIT,
-                    ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectBalance(InvalidAmountType.MORE_THEN_MAX)
-            ).post(request);
+        new CrudRequester(
+                RequestSpecs.authAsUser(user),
+                Endpoint.DEPOSIT,
+                ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectBalance(InvalidAmountType.MORE_THEN_MAX)
+        ).post(request);
 
-            int transactionsCountAfter = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().size();
-            softly.assertThat(transactionsCountAfter)
-                    .isEqualTo(transactionsCountBefore);
-
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
+        int transactionsCountAfter = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().size();
+        softly.assertThat(transactionsCountAfter)
+                .isEqualTo(transactionsCountBefore);
     }
 
     @Test
     public void userCanNotDepositMoneyIntoOtherAccount() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long accountId = (new UserSteps(user).createAccount()).getId();
+        int transactionsCountBefore = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().size();
 
-        try {
-            UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            request.setId(RandomData.getRandomIdWithException(accountId));
+        UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        request.setId(RandomData.getRandomIdWithException(accountId));
 
-            new CrudRequester(
-                    RequestSpecs.authAsUser(user),
-                    Endpoint.DEPOSIT,
-                    ResponseSpecs.forbidden()
-            ).post(request);
+        new CrudRequester(
+                RequestSpecs.authAsUser(user),
+                Endpoint.DEPOSIT,
+                ResponseSpecs.forbidden()
+        ).post(request);
 
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
-
+        int transactionsCountAfter = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().size();
+        softly.assertThat(transactionsCountAfter)
+                .isEqualTo(transactionsCountBefore);
     }
 }

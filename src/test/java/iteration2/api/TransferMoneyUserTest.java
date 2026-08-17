@@ -32,40 +32,35 @@ public class TransferMoneyUserTest extends BaseTest {
     @Test
     public void userCanTransferMoneyBetweenHisAccounts() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long firstAccountId = (new UserSteps(user).createAccount()).getId();
         long secondAccountId = (new UserSteps(user).createAccount()).getId();
 
-        try {
-            UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            depositRequest.setId(firstAccountId);
-            depositRequest.setBalance(5000);
-            Repeat.repeat(3, () -> new UserSteps(user).depositMoney(depositRequest));
+        UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        depositRequest.setId(firstAccountId);
+        depositRequest.setBalance(5000);
+        Repeat.repeat(3, () -> new UserSteps(user).depositMoney(depositRequest));
 
-            UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
-            request.setSenderAccountId(firstAccountId);
-            request.setReceiverAccountId(secondAccountId);
+        UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
+        request.setSenderAccountId(firstAccountId);
+        request.setReceiverAccountId(secondAccountId);
 
-            UserTransferMoneyResponse userTransferMoneyResponse = UserSteps.transfer(user, request);
+        UserTransferMoneyResponse userTransferMoneyResponse = UserSteps.transfer(user, request);
 
-            softly.assertThat(userTransferMoneyResponse)
-                    .usingRecursiveComparison()
-                    .ignoringFields("message")
-                    .isEqualTo(request);
+        softly.assertThat(userTransferMoneyResponse)
+                .usingRecursiveComparison()
+                .ignoringFields("message")
+                .isEqualTo(request);
 
-            List<AccountsResponseModel> userAccounts = Arrays.stream(new UserSteps(user).getAccounts())
-                    .sorted(Comparator.comparing(AccountsResponseModel::getId))
-                    .toList();
+        List<AccountsResponseModel> userAccounts = Arrays.stream(new UserSteps(user).getAccounts())
+                .sorted(Comparator.comparing(AccountsResponseModel::getId))
+                .toList();
 
-            softly.assertThat(userAccounts.getFirst().getBalance())
-                    .isEqualTo(15000 - request.getAmount());
+        softly.assertThat(userAccounts.getFirst().getBalance())
+                .isEqualTo(15000 - request.getAmount());
 
-            softly.assertThat(userAccounts.getLast().getBalance())
-                    .isEqualTo(request.getAmount());
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
-
+        softly.assertThat(userAccounts.getLast().getBalance())
+                .isEqualTo(request.getAmount());
     }
 
     @Test
@@ -73,43 +68,39 @@ public class TransferMoneyUserTest extends BaseTest {
         CreateUserRequestModel userSender = RandomModelGenerator.generate(CreateUserRequestModel.class);
         CreateUserRequestModel userReceiver = RandomModelGenerator.generate(CreateUserRequestModel.class);
         System.out.println(userSender == userReceiver);
-        long userSenderId = AdminSteps.createUser(userSender).getId();
-        long userReceiverId = AdminSteps.createUser(userReceiver).getId();
+        long userSenderId = createUser(userSender).getId();
+        long userReceiverId = createUser(userReceiver).getId();
         long userSenderAccountId = (new UserSteps(userSender).createAccount()).getId();
         long userReceiverAccountId = (new UserSteps(userReceiver).createAccount()).getId();
 
-        try {
-            UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            depositRequest.setId(userSenderAccountId);
-            depositRequest.setBalance(5000);
-            Repeat.repeat(3, () -> new UserSteps(userSender).depositMoney(depositRequest));
 
-            UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
-            request.setSenderAccountId(userSenderAccountId);
-            request.setReceiverAccountId(userReceiverAccountId);
+        UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        depositRequest.setId(userSenderAccountId);
+        depositRequest.setBalance(5000);
+        Repeat.repeat(3, () -> new UserSteps(userSender).depositMoney(depositRequest));
 
-            UserTransferMoneyResponse userTransferMoneyResponse = UserSteps.transfer(userSender, request);
+        UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
+        request.setSenderAccountId(userSenderAccountId);
+        request.setReceiverAccountId(userReceiverAccountId);
 
-            softly.assertThat(userTransferMoneyResponse)
-                    .usingRecursiveComparison()
-                    .ignoringFields("message")
-                    .isEqualTo(request);
+        UserTransferMoneyResponse userTransferMoneyResponse = UserSteps.transfer(userSender, request);
 
-            List<AccountsResponseModel> usersAccounts = Arrays.stream(AdminSteps.getUsers())
-                    .filter(u -> u.getId().equals(userSenderId) || u.getId().equals(userReceiverId))
-                    .flatMap(user -> user.getAccounts().stream())
-                    .sorted(Comparator.comparing(AccountsResponseModel::getId))
-                    .toList();
+        softly.assertThat(userTransferMoneyResponse)
+                .usingRecursiveComparison()
+                .ignoringFields("message")
+                .isEqualTo(request);
 
-            softly.assertThat(usersAccounts.getFirst().getBalance())
-                    .isEqualTo(15000 - request.getAmount());
+        List<AccountsResponseModel> usersAccounts = Arrays.stream(AdminSteps.getUsers())
+                .filter(u -> u.getId().equals(userSenderId) || u.getId().equals(userReceiverId))
+                .flatMap(user -> user.getAccounts().stream())
+                .sorted(Comparator.comparing(AccountsResponseModel::getId))
+                .toList();
 
-            softly.assertThat(usersAccounts.getLast().getBalance())
-                    .isEqualTo(request.getAmount());
-        } finally {
-            AdminSteps.deleteUser(userSenderId);
-            AdminSteps.deleteUser(userReceiverId);
-        }
+        softly.assertThat(usersAccounts.getFirst().getBalance())
+                .isEqualTo(15000 - request.getAmount());
+
+        softly.assertThat(usersAccounts.getLast().getBalance())
+                .isEqualTo(request.getAmount());
 
     }
 
@@ -117,112 +108,101 @@ public class TransferMoneyUserTest extends BaseTest {
     @ValueSource(doubles = {10000.00, 0.01})
     public void userCanTransferMoneyBetweenHisAccountsWithCornerAmounts(double amount) {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long firstAccountId = (new UserSteps(user).createAccount()).getId();
         long secondAccountId = (new UserSteps(user).createAccount()).getId();
 
-        try {
-            UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            depositRequest.setId(firstAccountId);
-            depositRequest.setBalance(5000);
-            Repeat.repeat(3, () -> new UserSteps(user).depositMoney(depositRequest));
 
-            UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
-            request.setSenderAccountId(firstAccountId);
-            request.setReceiverAccountId(secondAccountId);
-            request.setAmount(amount);
+        UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        depositRequest.setId(firstAccountId);
+        depositRequest.setBalance(5000);
+        Repeat.repeat(3, () -> new UserSteps(user).depositMoney(depositRequest));
 
-            UserTransferMoneyResponse userTransferMoneyResponse = UserSteps.transfer(user, request);
+        UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
+        request.setSenderAccountId(firstAccountId);
+        request.setReceiverAccountId(secondAccountId);
+        request.setAmount(amount);
 
-            softly.assertThat(userTransferMoneyResponse)
-                    .usingRecursiveComparison()
-                    .ignoringFields("message")
-                    .isEqualTo(request);
+        UserTransferMoneyResponse userTransferMoneyResponse = UserSteps.transfer(user, request);
 
-            List<AccountsResponseModel> userAccounts = Arrays.stream(new UserSteps(user).getAccounts())
-                    .sorted(Comparator.comparing(AccountsResponseModel::getId))
-                    .toList();
+        softly.assertThat(userTransferMoneyResponse)
+                .usingRecursiveComparison()
+                .ignoringFields("message")
+                .isEqualTo(request);
 
-            softly.assertThat(userAccounts.getFirst().getBalance())
-                    .isEqualTo(15000 - request.getAmount());
+        List<AccountsResponseModel> userAccounts = Arrays.stream(new UserSteps(user).getAccounts())
+                .sorted(Comparator.comparing(AccountsResponseModel::getId))
+                .toList();
 
-            softly.assertThat(userAccounts.getLast().getBalance())
-                    .isEqualTo(request.getAmount());
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
+        softly.assertThat(userAccounts.getFirst().getBalance())
+                .isEqualTo(15000 - request.getAmount());
+
+        softly.assertThat(userAccounts.getLast().getBalance())
+                .isEqualTo(request.getAmount());
 
     }
 
     @Test
     public void userCanTransferAllBalance() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long firstAccountId = (new UserSteps(user).createAccount()).getId();
         long secondAccountId = (new UserSteps(user).createAccount()).getId();
 
-        try {
-            UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            depositRequest.setId(firstAccountId);
-            new UserSteps(user).depositMoney(depositRequest);
+        UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        depositRequest.setId(firstAccountId);
+        new UserSteps(user).depositMoney(depositRequest);
 
-            UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
-            request.setSenderAccountId(firstAccountId);
-            request.setReceiverAccountId(secondAccountId);
-            request.setAmount(depositRequest.getBalance());
+        UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
+        request.setSenderAccountId(firstAccountId);
+        request.setReceiverAccountId(secondAccountId);
+        request.setAmount(depositRequest.getBalance());
 
-            UserTransferMoneyResponse userTransferMoneyResponse = UserSteps.transfer(user, request);
+        UserTransferMoneyResponse userTransferMoneyResponse = UserSteps.transfer(user, request);
 
-            softly.assertThat(userTransferMoneyResponse)
-                    .usingRecursiveComparison()
-                    .ignoringFields("message")
-                    .isEqualTo(request);
+        softly.assertThat(userTransferMoneyResponse)
+                .usingRecursiveComparison()
+                .ignoringFields("message")
+                .isEqualTo(request);
 
-            List<AccountsResponseModel> userAccounts = Arrays.stream(new UserSteps(user).getAccounts())
-                    .sorted(Comparator.comparing(AccountsResponseModel::getId))
-                    .toList();
+        List<AccountsResponseModel> userAccounts = Arrays.stream(new UserSteps(user).getAccounts())
+                .sorted(Comparator.comparing(AccountsResponseModel::getId))
+                .toList();
 
-            softly.assertThat(userAccounts.getFirst().getBalance())
-                    .isEqualTo(0);
+        softly.assertThat(userAccounts.getFirst().getBalance())
+                .isEqualTo(0);
 
-            softly.assertThat(userAccounts.getLast().getBalance())
-                    .isEqualTo(request.getAmount());
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
-
+        softly.assertThat(userAccounts.getLast().getBalance())
+                .isEqualTo(request.getAmount());
     }
 
 
     @Test
     public void userCanTransferMoneyBetweenHisAccountsMultiplyTimes() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long firstAccountId = (new UserSteps(user).createAccount()).getId();
         long secondAccountId = (new UserSteps(user).createAccount()).getId();
 
-        try {
-            UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            depositRequest.setId(firstAccountId);
-            depositRequest.setBalance(5000);
-            Repeat.repeat(10, () -> new UserSteps(user).depositMoney(depositRequest));
-            int repeatCount = RandomUtils.nextInt(0, 6);
 
-            UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
-            request.setSenderAccountId(firstAccountId);
-            request.setReceiverAccountId(secondAccountId);
+        UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        depositRequest.setId(firstAccountId);
+        depositRequest.setBalance(5000);
+        Repeat.repeat(10, () -> new UserSteps(user).depositMoney(depositRequest));
+        int repeatCount = RandomUtils.nextInt(0, 6);
 
-            Repeat.repeat(repeatCount, () -> UserSteps.transfer(user, request));
+        UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
+        request.setSenderAccountId(firstAccountId);
+        request.setReceiverAccountId(secondAccountId);
 
-            List<AccountsResponseModel> userAccounts = Arrays.stream(new UserSteps(user).getAccounts())
-                    .sorted(Comparator.comparing(AccountsResponseModel::getId))
-                    .toList();
+        Repeat.repeat(repeatCount, () -> UserSteps.transfer(user, request));
 
-            softly.assertThat(userAccounts.getLast().getBalance())
-                    .isEqualTo(request.getAmount() * repeatCount);
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
+        List<AccountsResponseModel> userAccounts = Arrays.stream(new UserSteps(user).getAccounts())
+                .sorted(Comparator.comparing(AccountsResponseModel::getId))
+                .toList();
+
+        softly.assertThat(userAccounts.getLast().getBalance())
+                .isEqualTo(request.getAmount() * repeatCount);
 
     }
 
@@ -238,74 +218,67 @@ public class TransferMoneyUserTest extends BaseTest {
     @MethodSource("amountsInvalidData")
     public void userCanNotTransferMoneyBetweenHisAccountsWithCornerAmounts(double amount, InvalidAmountType type) {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long firstAccountId = (new UserSteps(user).createAccount()).getId();
         long secondAccountId = (new UserSteps(user).createAccount()).getId();
 
-        try {
-            UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            depositRequest.setId(firstAccountId);
-            new UserSteps(user).depositMoney(depositRequest);
 
-            UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
-            request.setSenderAccountId(firstAccountId);
-            request.setReceiverAccountId(secondAccountId);
-            request.setAmount(amount);
+        UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        depositRequest.setId(firstAccountId);
+        new UserSteps(user).depositMoney(depositRequest);
 
-            new CrudRequester(
-                    RequestSpecs.authAsUser(user),
-                    Endpoint.TRANSFER,
-                    ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectAmount(type)
-            ).post(request);
+        UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
+        request.setSenderAccountId(firstAccountId);
+        request.setReceiverAccountId(secondAccountId);
+        request.setAmount(amount);
 
-            List<AccountsResponseModel> userAccounts = Arrays.stream(new UserSteps(user).getAccounts())
-                    .sorted(Comparator.comparing(AccountsResponseModel::getId))
-                    .toList();
+        new CrudRequester(
+                RequestSpecs.authAsUser(user),
+                Endpoint.TRANSFER,
+                ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectAmount(type)
+        ).post(request);
 
-            softly.assertThat(userAccounts.getFirst().getBalance())
-                    .isEqualTo(depositRequest.getBalance());
+        List<AccountsResponseModel> userAccounts = Arrays.stream(new UserSteps(user).getAccounts())
+                .sorted(Comparator.comparing(AccountsResponseModel::getId))
+                .toList();
 
-            softly.assertThat(userAccounts.getLast().getBalance())
-                    .isEqualTo(0);
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
+        softly.assertThat(userAccounts.getFirst().getBalance())
+                .isEqualTo(depositRequest.getBalance());
+
+        softly.assertThat(userAccounts.getLast().getBalance())
+                .isEqualTo(0);
     }
 
     @Test
     public void userCanNotTransferIfInsufficientFunds() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long firstAccountId = (new UserSteps(user).createAccount()).getId();
         long secondAccountId = (new UserSteps(user).createAccount()).getId();
 
-        try {
-            UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            depositRequest.setId(firstAccountId);
-            new UserSteps(user).depositMoney(depositRequest);
+        UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
+        depositRequest.setId(firstAccountId);
+        new UserSteps(user).depositMoney(depositRequest);
 
-            UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
-            request.setSenderAccountId(firstAccountId);
-            request.setReceiverAccountId(secondAccountId);
-            request.setAmount(depositRequest.getBalance() + 0.01);
+        UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
+        request.setSenderAccountId(firstAccountId);
+        request.setReceiverAccountId(secondAccountId);
+        request.setAmount(depositRequest.getBalance() + 0.01);
 
-            new CrudRequester(
-                    RequestSpecs.authAsUser(user),
-                    Endpoint.TRANSFER,
-                    ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectAmount(InvalidAmountType.INSUFFICIENT_FUNDS)
-            ).post(request);
+        new CrudRequester(
+                RequestSpecs.authAsUser(user),
+                Endpoint.TRANSFER,
+                ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectAmount(InvalidAmountType.INSUFFICIENT_FUNDS)
+        ).post(request);
 
-            List<AccountsResponseModel> userAccounts = Arrays.stream(new UserSteps(user).getAccounts())
-                    .sorted(Comparator.comparing(AccountsResponseModel::getId))
-                    .toList();
+        List<AccountsResponseModel> userAccounts = Arrays.stream(new UserSteps(user).getAccounts())
+                .sorted(Comparator.comparing(AccountsResponseModel::getId))
+                .toList();
 
-            softly.assertThat(userAccounts.getFirst().getBalance())
-                    .isEqualTo(depositRequest.getBalance());
+        softly.assertThat(userAccounts.getFirst().getBalance())
+                .isEqualTo(depositRequest.getBalance());
 
-            softly.assertThat(userAccounts.getLast().getBalance())
-                    .isEqualTo(0);
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
+        softly.assertThat(userAccounts.getLast().getBalance())
+                .isEqualTo(0);
     }
 }
