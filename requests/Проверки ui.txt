@@ -1,0 +1,38 @@
+---- ДЕПОЗИТ ДЕНЕГ ПОЛЬЗОВАТЕЛЕМ ----
+Case 1. Доступ к странице "Deposit money"
+Case 2. Отображение списка счетов и их балансов
+    ОР: При нажатии на поле для выбора аккаунта корректно отображается список аккаунтов и баланс
+Case 3. Пополнение своего счета юзером
+    ОР: Баланс счета обновлен в выпадающем списке аккаунта
+        alert "✅ Successfully deposited $1000 to account ACC209!"
+Case 4. (negative). Пополнение счета юзером: сумма меньше минимальной (<0.01 $)
+    ОР: alert "❌ Please enter a valid amount."
+Case 5. (negative). Пополнение счета юзером: сумма больше максимальной (>5000 $)
+    ОР: alert "❌ Please deposit less or equal to 5000$."
+Case 6. (negative). Пополнение с невыбранным аккаунтом
+    ОР: alert "❌ Please select an account."
+
+
+---- ПЕРЕВОД ДЕНЕГ ПОЛЬЗОВАТЕЛЕМ ----
+Case 1. Доступ к странице "Make a transfer"
+Case 2. Перевод денег пользователем
+    ОР:
+    alert "✅ Successfully transferred $10 to account ACC242!"
+    баланс аккаунтов обновился
+Case 3. (negative). Один из валидационных кейсов API:
+    Перевод в несуществующий аккаунт
+    ОР: ❌ No user found with this account number.
+    баланс не изменился
+Case 4. Одно поле не заполнено (5 кейсов, по 1 на каждое поле)
+    ОР: ❌ Please fill all fields and confirm.
+    баланс не изменился
+
+---- ИЗМЕНЕНИЕ ИМЕНИ ПОЛЬЗОВАТЕЛЯ ----
+Case 1. Доступ к странице "Edit Profile"
+Case 2. Positive: Два слова разделенные пробелом
+    ОР: alert "✅ Name updated successfully!"
+    имя изменено на главной странице и в шапке профиля
+Case 3. (negative): Изменить имя на то же самое
+    ОР: alert "⚠️ New name is the same as the current one."
+Case 4. (negative): Один из валидационных кейсов API:
+    ОР: alert "Name must contain two words with letters only"
