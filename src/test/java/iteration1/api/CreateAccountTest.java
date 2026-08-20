@@ -13,21 +13,15 @@ public class CreateAccountTest extends BaseTest {
     @Test
     public void userCanCreateAccountTest() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
         long accountId = (new UserSteps(user).createAccount()).getId();
         UsersResponseModel[] users = AdminSteps.getUsers();
 
-        try {
-            softly.assertThat(users)
-                    .flatExtracting(UsersResponseModel::getAccounts)
-                    .extracting(AccountsResponseModel::getId)
-                    .contains(accountId);
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
-
+        softly.assertThat(users)
+                .flatExtracting(UsersResponseModel::getAccounts)
+                .extracting(AccountsResponseModel::getId)
+                .contains(accountId);
     }
-
 }
 
 

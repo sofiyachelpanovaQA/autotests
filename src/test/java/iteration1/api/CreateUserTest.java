@@ -25,23 +25,19 @@ public class CreateUserTest extends BaseTest {
     @Test
     public void adminCanCreateUserWithCorrectData() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        CreateUserResponseModel createUserResponse = AdminSteps.createUser(user);
-        try {
-            softly.assertThat(createUserResponse)
-                    .usingRecursiveComparison()
-                    .ignoringFields("id", "password", "name", "accounts")
-                    .isEqualTo(user);
+        CreateUserResponseModel createUserResponse = createUser(user);
+        softly.assertThat(createUserResponse)
+                .usingRecursiveComparison()
+                .ignoringFields("id", "password", "name", "accounts")
+                .isEqualTo(user);
 
-            softly.assertThat(createUserResponse.getPassword()).isNotEqualTo(user.getPassword());
-            softly.assertThat(createUserResponse.getId()).isNotNull();
-            softly.assertThat(createUserResponse.getAccounts()).isEmpty();
+        softly.assertThat(createUserResponse.getPassword()).isNotEqualTo(user.getPassword());
+        softly.assertThat(createUserResponse.getId()).isNotNull();
+        softly.assertThat(createUserResponse.getAccounts()).isEmpty();
 
-            UsersResponseModel[] users = AdminSteps.getUsers();
+        UsersResponseModel[] users = AdminSteps.getUsers();
 
-            softly.assertThat(users).extracting(UsersResponseModel::getId).contains(createUserResponse.getId());
-        } finally {
-            AdminSteps.deleteUser(createUserResponse.getId());
-        }
+        softly.assertThat(users).extracting(UsersResponseModel::getId).contains(createUserResponse.getId());
     }
 
 

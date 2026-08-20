@@ -67,7 +67,6 @@ public class TransferMoneyUserTest extends BaseTest {
     public void userCanTransferMoneyToAnotherUserAccount() {
         CreateUserRequestModel userSender = RandomModelGenerator.generate(CreateUserRequestModel.class);
         CreateUserRequestModel userReceiver = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        System.out.println(userSender == userReceiver);
         long userSenderId = createUser(userSender).getId();
         long userReceiverId = createUser(userReceiver).getId();
         long userSenderAccountId = (new UserSteps(userSender).createAccount()).getId();

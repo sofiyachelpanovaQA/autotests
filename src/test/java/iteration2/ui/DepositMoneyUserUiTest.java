@@ -35,7 +35,6 @@ public class DepositMoneyUserUiTest extends BaseUiTest {
 
     @Test
     @UserSession
-    @UserAccount
     public void userCanGetAccountsUiTest() {
         UserSteps userSteps = SessionStorage.getSteps();
 

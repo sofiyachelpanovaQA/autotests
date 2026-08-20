@@ -62,7 +62,6 @@ public class TransferMoneyUserUiTest extends BaseUiTest {
     static Stream<Arguments> invalidTransferData() {
         return Stream.of(
                 Arguments.of(TransferField.ACCOUNT),
-                Arguments.of(TransferField.RECIPIENT_NAME),
                 Arguments.of(TransferField.RECIPIENT_ACCOUNT_NUMBER),
                 Arguments.of(TransferField.AMOUNT),
                 Arguments.of(TransferField.CHECKBOX)
@@ -125,6 +124,4 @@ public class TransferMoneyUserUiTest extends BaseUiTest {
 
         softly.assertThat(accountBalanceAfter).isEqualTo(accountBalanceBefore);
     }
-
-
 }

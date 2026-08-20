@@ -13,6 +13,9 @@ import api.specs.ResponseSpecs;
 import common.storage.SessionStorage;
 
 import java.util.Arrays;
+import java.util.concurrent.TimeUnit;
+
+import static org.awaitility.Awaitility.await;
 
 public class UserSteps {
     private CreateUserRequestModel user;
@@ -54,11 +57,16 @@ public class UserSteps {
     }
 
     public AccountsResponseModel[] getAccounts() {
-        return new ValidatedCrudRequester<AccountsResponseModel[]>(
-                RequestSpecs.authAsUser(user),
-                Endpoint.GET_ACCOUNTS,
-                ResponseSpecs.requestReturnsOK())
-                .get();
+        return await()
+                .atMost(10, TimeUnit.SECONDS)
+                .pollInterval(500, TimeUnit.MILLISECONDS)
+                .until(
+                        () -> new ValidatedCrudRequester<AccountsResponseModel[]>(
+                                RequestSpecs.authAsUser(user),
+                                Endpoint.GET_ACCOUNTS,
+                                ResponseSpecs.requestReturnsOK())
+                                .get(),
+                        accounts -> accounts != null && accounts.length > 0);
     }
 
     public UpdateProfileResponseModel updateProfile(UpdateProfileRequestModel request) {

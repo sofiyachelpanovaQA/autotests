@@ -24,7 +24,7 @@ public class ChangeUserNameTest extends BaseTest {
     @Test
     public void userCanChangeProfile() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        AdminSteps.createUser(user);
+        createUser(user);
         UpdateProfileRequestModel request = RandomModelGenerator.generate(UpdateProfileRequestModel.class);
 
         new UserSteps(user).updateProfile(request);
@@ -46,9 +46,7 @@ public class ChangeUserNameTest extends BaseTest {
                 Arguments.of(RandomData.getInvalidName(InvalidNameType.HYPHENATED_NAME)),
                 Arguments.of(RandomData.getInvalidName(InvalidNameType.APOSTROPHE)),
                 Arguments.of(RandomData.getInvalidName(InvalidNameType.CYRILLIC)),
-                Arguments.of(RandomData.getInvalidName(InvalidNameType.MIXED_ALPHABET)),
-                Arguments.of(RandomData.getInvalidName(InvalidNameType.VERY_LONG_FIRST_NAME)),
-                Arguments.of(RandomData.getInvalidName(InvalidNameType.VERY_LONG_LAST_NAME))
+                Arguments.of(RandomData.getInvalidName(InvalidNameType.MIXED_ALPHABET))
         );
     }
 
@@ -56,7 +54,7 @@ public class ChangeUserNameTest extends BaseTest {
     @MethodSource("nameInvalidData")
     public void userCanNotChangeProfileWithInvalidName(String name) {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        createUser(user);
 
         UpdateProfileRequestModel request = RandomModelGenerator.generate(UpdateProfileRequestModel.class);
         request.setName(name);

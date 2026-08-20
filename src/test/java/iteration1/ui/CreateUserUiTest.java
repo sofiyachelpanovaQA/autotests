@@ -2,7 +2,6 @@ package iteration1.ui;
 
 import api.generators.InvalidUsernameType;
 import api.generators.RandomData;
-import com.codeborne.selenide.*;
 import api.generators.RandomModelGenerator;
 import api.models.request_models.CreateUserRequestModel;
 import api.models.response_models.UsersResponseModel;
@@ -18,7 +17,7 @@ import java.util.Arrays;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
-public class CreateUserTest extends BaseUiTest {
+public class CreateUserUiTest extends BaseUiTest {
 
     @Test
     @AdminSession

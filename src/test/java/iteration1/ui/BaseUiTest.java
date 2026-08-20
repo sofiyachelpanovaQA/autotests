@@ -32,11 +32,9 @@ public class BaseUiTest extends BaseTest {
         );
     }
 
-    @AfterEach
-    public void clear() {
-        List<Long> ids = SessionStorage.getIds();
-        for (long userId : ids) {
-            AdminSteps.deleteUser(userId);
-        }
-    }
+//    @AfterEach
+//    public void toClear() {
+//        List<Long> ids = SessionStorage.getIds();
+//        userIds.addAll(ids);
+//    }
 }

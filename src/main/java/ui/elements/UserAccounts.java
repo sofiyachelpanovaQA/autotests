@@ -16,12 +16,22 @@ public class UserAccounts extends BaseElement {
 
         String text = element.getText();
 
-        Pattern pattern = Pattern.compile(
-                "^(\\S+) \\(Balance: \\$(\\d+(?:\\.\\d+)?)\\)$"
-        );
-        Matcher matcher = pattern.matcher(text);
+        Matcher accountMatcher = Pattern.compile("ACC\\d+").matcher(text);
+        Matcher balanceMatcher = Pattern.compile("(\\d+\\.\\d+)").matcher(text);
 
-        accountNumber = matcher.group(1);
-        balance = Double.parseDouble(matcher.group(2));
+        if (accountMatcher.find()) {
+            accountNumber = accountMatcher.group();
+        } else {
+            accountNumber = "";
+        }
+
+        if (balanceMatcher.find()) {
+            balance = Double.parseDouble(balanceMatcher.group());
+        } else {
+            balance = 0.0;
+        }
+
+        accountNumber = accountMatcher.group();
+        balance = Double.parseDouble(balanceMatcher.group());
     }
 }

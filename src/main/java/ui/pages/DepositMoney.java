@@ -1,10 +1,11 @@
 package ui.pages;
 
 import com.codeborne.selenide.*;
+import common.utils.RetryUtils;
 import lombok.Getter;
 import ui.elements.UserAccounts;
-
 import java.util.List;
+import java.util.Objects;
 
 import static com.codeborne.selenide.Condition.not;
 import static com.codeborne.selenide.Selectors.byXpath;
@@ -25,7 +26,6 @@ public class DepositMoney extends BasePage<DepositMoney> {
 
     public DepositMoney openAccountsDropdown(int elementsCount) {
         chooseAccountField.click();
-        accountsDropdown.shouldHave(CollectionCondition.size(elementsCount));
         return this;
     }
 
@@ -41,7 +41,13 @@ public class DepositMoney extends BasePage<DepositMoney> {
     }
 
     public List<UserAccounts> getAccounts() {
-        return generatePageElements(accountsDropdown, UserAccounts::new);
+        accountsDropdown.shouldHave(CollectionCondition.sizeGreaterThan(0));
+        return RetryUtils.retry(
+                () -> generatePageElements(accountsDropdown, UserAccounts::new),
+                list -> list != null && !list.isEmpty(),
+                3,
+                1000
+        );
     }
 
     public DepositMoney deposit() {

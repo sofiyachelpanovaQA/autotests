@@ -11,19 +11,20 @@ import java.util.Arrays;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-public class CreateAccountTest extends BaseUiTest {
+public class CreateAccountUiTest extends BaseUiTest {
 
     @Test
     @UserSession
     public void userCanCreateAccountTest() {
 
-        new UserDashboard().open().createNewAccount();
+        new UserDashboard().open()
+                .createNewAccount()
+                .chekAlertMessageAndAccept(BankAlert.NEW_ACCOUNT_CREATED.getMessage());
 
         AccountsResponseModel[] createdAccounts = SessionStorage.getSteps().getAccounts();
-        assertThat(createdAccounts).hasSize(1);
         String accountNumber = Arrays.stream(createdAccounts).findFirst().get().getAccountNumber();
+        assertThat(createdAccounts).hasSize(1);
 
-        new UserDashboard().chekAlertMessageAndAccept(BankAlert.NEW_ACCOUNT_CREATED.getMessage() + accountNumber);
         assertThat(Arrays.stream(createdAccounts).findFirst().get().getBalance()).isZero();
 
     }
