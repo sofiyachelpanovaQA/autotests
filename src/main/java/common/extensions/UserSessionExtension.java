@@ -22,16 +22,13 @@ public class UserSessionExtension implements BeforeEachCallback {
             SessionStorage.clear();
 
             List<CreateUserRequestModel> users = new LinkedList<>();
-            List<Long> ids = new LinkedList<>();
 
             for (int i = 0; i < userCount; i++) {
                 CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-                long userId = AdminSteps.createUser(user).getId();
+                AdminSteps.createUser(user);
                 users.add(user);
-                ids.add(userId);
             }
             SessionStorage.addUsers(users);
-            SessionStorage.addIds(ids);
             int authAsUser = annotation.auth();
             BasePage.authAsUser(SessionStorage.getUser(authAsUser));
 

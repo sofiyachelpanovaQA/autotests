@@ -3,16 +3,20 @@ package iteration1.api;
 import api.models.request_models.CreateUserRequestModel;
 import api.models.response_models.CreateUserResponseModel;
 import api.steps.AdminSteps;
+import common.extensions.TimingExtension;
+import common.storage.SessionStorage;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@ExtendWith(TimingExtension.class)
 public class BaseTest {
     protected SoftAssertions softly;
-    protected final List<Long> userIds = new ArrayList<>();
 
     @BeforeEach
     public void setUpTest() {
@@ -25,16 +29,14 @@ public class BaseTest {
     }
 
     protected CreateUserResponseModel createUser(CreateUserRequestModel request) {
-        CreateUserResponseModel user = AdminSteps.createUser(request);
-        userIds.add(user.getId());
-        return user;
+        return AdminSteps.createUser(request);
     }
 
     @AfterEach
     public void clear() {
-        for (Long userId : userIds) {
+        for (Long userId : SessionStorage.getIds()) {
             AdminSteps.deleteUser(userId);
         }
-        userIds.clear();
+        SessionStorage.getIds().clear();
     }
 }

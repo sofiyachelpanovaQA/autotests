@@ -56,7 +56,6 @@ public class CreateUserTest extends BaseTest {
     public void adminCanNotCreateUserWithInvalidUsername(String username, InvalidUsernameType type) {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
         user.setUsername(username);
-        int usersCountBefore = AdminSteps.getUsers().length;
 
         new CrudRequester(
                 RequestSpecs.adminSpec(),
@@ -64,10 +63,8 @@ public class CreateUserTest extends BaseTest {
                 ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectUsername(type))
                 .post(user);
 
-        int usersCountAfter = AdminSteps.getUsers().length;
-
-        softly.assertThat(usersCountAfter).isEqualTo(usersCountBefore);
-
+        UsersResponseModel[] users = AdminSteps.getUsers();
+        softly.assertThat(users).extracting(UsersResponseModel::getUsername).doesNotContain(user.getUsername());
     }
 
     public static Stream<Arguments> passwordInvalidData() {
@@ -87,7 +84,6 @@ public class CreateUserTest extends BaseTest {
     public void adminCanNotCreateUserWithInvalidPassword(String password) {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
         user.setPassword(password);
-        int usersCountBefore = AdminSteps.getUsers().length;
 
         new CrudRequester(
                 RequestSpecs.adminSpec(),
@@ -95,10 +91,7 @@ public class CreateUserTest extends BaseTest {
                 ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectPassword())
                 .post(user);
 
-        int usersCountAfter = AdminSteps.getUsers().length;
-        softly.assertThat(usersCountAfter).isEqualTo(usersCountBefore);
-
+        UsersResponseModel[] users = AdminSteps.getUsers();
+        softly.assertThat(users).extracting(UsersResponseModel::getUsername).doesNotContain(user.getUsername());
     }
-
-
 }

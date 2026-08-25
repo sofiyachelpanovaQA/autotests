@@ -20,10 +20,38 @@ public class UserProfile extends BasePage<UserProfile> {
     }
 
     public UserProfile enterNewNameWithRetry(String name) {
-        String valueBefore = enterNewNameField.getText();
+        String valueBefore = enterNewNameField.getValue();
+        System.out.println("Поле ДО: " + valueBefore);
         RetryUtils.retry(
-                () -> enterNewNameField.setValue(name).getText(),
-                value -> value.equals(valueBefore),
+                () -> {
+                    String str = enterNewNameField.setValue(name).getValue();
+                    System.out.println("Введенное значение" + str);
+                    return str;
+                },
+                value -> {
+                    boolean isEqual = !value.equals(valueBefore);
+                    System.out.println("Значение введенное равно значению ДО: " + isEqual);
+                    return isEqual;
+                },
+                10,
+                500);
+        return this;
+    }
+
+    public UserProfile enterSameNameWithRetry(String name) {
+        String valueBefore = enterNewNameField.getValue();
+        System.out.println("Поле ДО: " + valueBefore);
+        RetryUtils.retry(
+                () -> {
+                    String str = enterNewNameField.setValue(name).getValue();
+                    System.out.println("Введенное значение" + str);
+                    return str;
+                },
+                value -> {
+                    boolean isEqual = value.equals(valueBefore);
+                    System.out.println("Значение введенное равно значению ДО: " + isEqual);
+                    return isEqual;
+                },
                 3,
                 1000);
         return this;

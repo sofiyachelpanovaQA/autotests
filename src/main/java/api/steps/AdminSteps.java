@@ -8,6 +8,7 @@ import api.skelethon.requesters.CrudRequester;
 import api.skelethon.requesters.ValidatedCrudRequester;
 import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
+import common.storage.SessionStorage;
 
 public class AdminSteps {
 
@@ -20,11 +21,17 @@ public class AdminSteps {
     }
 
     public static CreateUserResponseModel createUser(CreateUserRequestModel user) {
-        return new ValidatedCrudRequester<CreateUserResponseModel>(
+        CreateUserResponseModel response = new ValidatedCrudRequester<CreateUserResponseModel>(
                 RequestSpecs.adminSpec(),
                 Endpoint.ADMIN_CREATE_USER,
                 ResponseSpecs.entityWasCreated())
                 .post(user);
+
+
+        System.out.println("CREATED USER ID = " + response.getId());
+        SessionStorage.addId(response.getId());
+        System.out.println("SESSION IDS = " + SessionStorage.getIds());
+        return response;
     }
 
     public static UsersResponseModel[] getUsers() {

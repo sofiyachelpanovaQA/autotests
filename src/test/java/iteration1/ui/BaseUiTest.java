@@ -14,6 +14,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import static com.codeborne.selenide.Selenide.closeWebDriver;
+
 @ExtendWith(AdminSessionExtension.class)
 @ExtendWith(UserSessionExtension.class)
 @ExtendWith(BrowserMatchExtension.class)
@@ -26,15 +28,15 @@ public class BaseUiTest extends BaseTest {
         Configuration.baseUrl = Config.getProperty("uiBaseUrl");
         Configuration.browser = Config.getProperty("browser");
         Configuration.browserSize = Config.getProperty("browserSize");
+        Configuration.headless = true;
 
         Configuration.browserCapabilities.setCapability("selenoid:options",
                 Map.of("enableVNC", true, "enableLog", true)
         );
     }
 
-//    @AfterEach
-//    public void toClear() {
-//        List<Long> ids = SessionStorage.getIds();
-//        userIds.addAll(ids);
-//    }
+    @AfterEach
+    public void closeBrowser() {
+        closeWebDriver();
+    }
 }

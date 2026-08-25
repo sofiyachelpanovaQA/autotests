@@ -13,7 +13,7 @@ import api.steps.AdminSteps;
 
 import static io.restassured.RestAssured.given;
 
-public class LoginUserTest {
+public class LoginUserTest extends BaseTest {
 
     @Test
     public void adminCanGenerateAthTokenTest() {
@@ -34,22 +34,16 @@ public class LoginUserTest {
     @Test
     public void userCanGenerateAuthTokenTest() {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
-        long userId = AdminSteps.createUser(user).getId();
+        AdminSteps.createUser(user);
 
-        try {
-            new CrudRequester(
-                    RequestSpecs.unauthSpec(),
-                    Endpoint.LOGIN,
-                    ResponseSpecs.requestReturnsOK())
-                    .post(LoginUserRequestModel.builder()
-                            .username(user.getUsername())
-                            .password(user.getPassword())
-                            .build())
-                    .header("Authorization", Matchers.notNullValue());
-        } finally {
-            AdminSteps.deleteUser(userId);
-        }
-
-
+        new CrudRequester(
+                RequestSpecs.unauthSpec(),
+                Endpoint.LOGIN,
+                ResponseSpecs.requestReturnsOK())
+                .post(LoginUserRequestModel.builder()
+                        .username(user.getUsername())
+                        .password(user.getPassword())
+                        .build())
+                .header("Authorization", Matchers.notNullValue());
     }
 }

@@ -43,6 +43,8 @@ public class CreateUserUiTest extends BaseUiTest {
                 .usingRecursiveComparison()
                 .ignoringFields("id", "accounts", "name", "password")
                 .isEqualTo(newUser);
+
+        AdminSteps.deleteUser(createdUser.getId());
     }
 
     @Test

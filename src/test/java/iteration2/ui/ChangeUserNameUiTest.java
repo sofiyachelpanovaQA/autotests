@@ -49,7 +49,7 @@ public class ChangeUserNameUiTest extends BaseUiTest {
         new UserDashboard().open().getName().shouldBe(Condition.text(newName));
         new UserProfile().open()
                 .getEnterNewNameField().shouldHave(Condition.value(newName));
-        new UserProfile().enterNewNameWithRetry(newName)
+        new UserProfile().enterSameNameWithRetry(newName)
                 .saveChanges()
                 .chekAlertMessageAndAccept(BankAlert.NEW_NAME_IS_THE_SAME.getMessage())
                 .goToHomePage()
@@ -61,7 +61,6 @@ public class ChangeUserNameUiTest extends BaseUiTest {
     @UserSession
     public void userCanNotChangeProfileWithInvalidNameUiTest() {
         String nameBefore = SessionStorage.getSteps().getProfile().getName();
-        System.out.println("ИМЯ С БЭКА: " + nameBefore);
         String newName = RandomData.getInvalidName(InvalidNameType.ONE_WORD);
 
         new UserProfile().open()

@@ -21,7 +21,9 @@ public class CreateAccountTest extends BaseTest {
                 .flatExtracting(UsersResponseModel::getAccounts)
                 .extracting(AccountsResponseModel::getId)
                 .contains(accountId);
+
     }
+
 }
 
 

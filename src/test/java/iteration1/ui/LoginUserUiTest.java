@@ -15,6 +15,9 @@ public class LoginUserUiTest extends BaseUiTest {
     public void adminCanLoginWithCorrectDataTest() {
         CreateUserRequestModel admin = CreateUserRequestModel.getAdmin();
 
+        System.out.println("ADMIN USERNAME = [" + admin.getUsername() + "]");
+        System.out.println("ADMIN PASSWORD = [" + admin.getPassword() + "]");
+
         new LoginPage().open().login(admin.getUsername(), admin.getPassword())
                 .getPage(AdminPanel.class).getAdminPanelText().shouldBe(Condition.visible);
     }
