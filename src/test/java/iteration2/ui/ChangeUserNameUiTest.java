@@ -50,6 +50,9 @@ public class ChangeUserNameUiTest extends BaseUiTest {
                 .goToHomePage()
                 .getWelcomeText()
                 .shouldHave(text(newName));
+
+        String actualName = SessionStorage.getSteps().getProfile().getName();
+        softly.assertThat(actualName).isEqualTo(newName);
     }
 
     @Test
