@@ -1,8 +1,11 @@
 package iteration2.api;
 
+import api.dao.AccountDao;
+import api.dao.TransactionDao;
 import api.generators.InvalidAmountType;
 import api.generators.RandomData;
 import api.generators.RandomModelGenerator;
+import api.steps.DataBaseSteps;
 import iteration1.api.BaseTest;
 import api.models.request_models.CreateUserRequestModel;
 import api.models.request_models.UserDepositMoneyRequestModel;
@@ -16,7 +19,6 @@ import api.skelethon.Endpoint;
 import api.skelethon.requesters.CrudRequester;
 import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
-import api.steps.AdminSteps;
 import api.steps.UserSteps;
 
 
@@ -49,10 +51,14 @@ public class DepositMoneyUserTest extends BaseTest {
         softly.assertThat(transactionFromDepositMoneyResponse.getAmount())
                 .isEqualTo(amount);
 
-        TransactionResponseModel transactionFromGetTransactionRequest = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().getLast();
+        TransactionResponseModel transactionFromGetTransactionRequest = Arrays.stream(new UserSteps(user).getTransactions(accountId)).toList().getLast();
         softly.assertThat(transactionFromGetTransactionRequest)
                 .usingRecursiveComparison()
+                .ignoringFields("timestamp", "timestampAsString")
                 .isEqualTo(transactionFromDepositMoneyResponse);
+
+        AccountDao accountDao = DataBaseSteps.getAccountById(accountId);
+        softly.assertThat(accountDao.getBalance()).isEqualTo(amount);
     }
 
     @Test
@@ -69,13 +75,16 @@ public class DepositMoneyUserTest extends BaseTest {
 
         repeat(repeatCount, () -> new UserSteps(user).depositMoney(request));
 
-        TransactionResponseModel[] transactions = UserSteps.getTransactions(user, accountId);
+        TransactionResponseModel[] transactions = new UserSteps(user).getTransactions(accountId);
         double actualSum = Arrays.stream(transactions)
                 .mapToDouble(TransactionResponseModel::getAmount)
                 .sum();
 
         softly.assertThat(actualSum)
                 .isEqualTo(amount * repeatCount);
+
+        AccountDao accountDao = DataBaseSteps.getAccountById(accountId);
+        softly.assertThat(accountDao.getBalance()).isEqualTo(amount * repeatCount);
     }
 
     @ParameterizedTest
@@ -100,10 +109,14 @@ public class DepositMoneyUserTest extends BaseTest {
         softly.assertThat(transactionFromDepositMoneyResponse.getAmount())
                 .isEqualTo(amount);
 
-        TransactionResponseModel transactionFromGetTransactionRequest = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().getLast();
+        TransactionResponseModel transactionFromGetTransactionRequest = Arrays.stream(new UserSteps(user).getTransactions(accountId)).toList().getLast();
         softly.assertThat(transactionFromGetTransactionRequest)
                 .usingRecursiveComparison()
+                .ignoringFields("timestamp", "timestampAsString")
                 .isEqualTo(transactionFromDepositMoneyResponse);
+
+        AccountDao accountDao = DataBaseSteps.getAccountById(accountId);
+        softly.assertThat(accountDao.getBalance()).isEqualTo(amount);
     }
 
     @ParameterizedTest
@@ -112,7 +125,7 @@ public class DepositMoneyUserTest extends BaseTest {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
         createUser(user);
         long accountId = (new UserSteps(user).createAccount()).getId();
-        int transactionsCountBefore = UserSteps.getTransactions(user, accountId).length;
+        int transactionsCountBefore = new UserSteps(user).getTransactions(accountId).length;
 
         UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
         request.setId(accountId);
@@ -124,9 +137,12 @@ public class DepositMoneyUserTest extends BaseTest {
                 ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectBalance(InvalidAmountType.LESS_THEN_MIN)
         ).post(request);
 
-        int transactionsCountAfter = UserSteps.getTransactions(user, accountId).length;
+        int transactionsCountAfter = new UserSteps(user).getTransactions(accountId).length;
         softly.assertThat(transactionsCountAfter)
                 .isEqualTo(transactionsCountBefore);
+
+        AccountDao accountDao = DataBaseSteps.getAccountById(accountId);
+        softly.assertThat(accountDao.getBalance()).isZero();
     }
 
     @ParameterizedTest
@@ -135,7 +151,7 @@ public class DepositMoneyUserTest extends BaseTest {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
         createUser(user);
         long accountId = (new UserSteps(user).createAccount()).getId();
-        int transactionsCountBefore = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().size();
+        int transactionsCountBefore = Arrays.stream(new UserSteps(user).getTransactions(accountId)).toList().size();
 
         UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
         request.setId(accountId);
@@ -147,9 +163,12 @@ public class DepositMoneyUserTest extends BaseTest {
                 ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectBalance(InvalidAmountType.MORE_THEN_MAX)
         ).post(request);
 
-        int transactionsCountAfter = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().size();
+        int transactionsCountAfter = Arrays.stream(new UserSteps(user).getTransactions(accountId)).toList().size();
         softly.assertThat(transactionsCountAfter)
                 .isEqualTo(transactionsCountBefore);
+
+        AccountDao accountDao = DataBaseSteps.getAccountById(accountId);
+        softly.assertThat(accountDao.getBalance()).isZero();
     }
 
     @Test
@@ -157,7 +176,8 @@ public class DepositMoneyUserTest extends BaseTest {
         CreateUserRequestModel user = RandomModelGenerator.generate(CreateUserRequestModel.class);
         createUser(user);
         long accountId = (new UserSteps(user).createAccount()).getId();
-        int transactionsCountBefore = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().size();
+
+        int transactionsCountBefore = Arrays.stream(new UserSteps(user).getTransactions(accountId)).toList().size();
 
         UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
         request.setId(RandomData.getRandomIdWithException(accountId));
@@ -168,8 +188,11 @@ public class DepositMoneyUserTest extends BaseTest {
                 ResponseSpecs.forbidden()
         ).post(request);
 
-        int transactionsCountAfter = Arrays.stream(UserSteps.getTransactions(user, accountId)).toList().size();
+        int transactionsCountAfter = Arrays.stream(new UserSteps(user).getTransactions(accountId)).toList().size();
         softly.assertThat(transactionsCountAfter)
                 .isEqualTo(transactionsCountBefore);
+
+        TransactionDao[] transactionsFromDataBase = DataBaseSteps.getTransactions(accountId);
+        softly.assertThat(transactionsFromDataBase).isEmpty();
     }
 }

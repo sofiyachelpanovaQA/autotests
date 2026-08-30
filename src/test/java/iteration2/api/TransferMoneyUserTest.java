@@ -1,8 +1,10 @@
 package iteration2.api;
 
+import api.dao.AccountDao;
 import api.generators.InvalidAmountType;
 import api.generators.RandomModelGenerator;
 import api.generators.Repeat;
+import api.steps.DataBaseSteps;
 import iteration1.api.BaseTest;
 import api.models.request_models.CreateUserRequestModel;
 import api.models.request_models.UserDepositMoneyRequestModel;
@@ -203,6 +205,11 @@ public class TransferMoneyUserTest extends BaseTest {
         softly.assertThat(userAccounts.getLast().getBalance())
                 .isEqualTo(request.getAmount() * repeatCount);
 
+        AccountDao firstAccountFromDataBase = DataBaseSteps.getAccountById(firstAccountId);
+        AccountDao secondAccountFromDataBase = DataBaseSteps.getAccountById(secondAccountId);
+        softly.assertThat(firstAccountFromDataBase.getBalance()).isEqualTo(50000 - request.getAmount() * repeatCount);
+        softly.assertThat(secondAccountFromDataBase.getBalance()).isEqualTo(request.getAmount() * repeatCount);
+
     }
 
     public static Stream<Arguments> amountsInvalidData() {
@@ -220,7 +227,6 @@ public class TransferMoneyUserTest extends BaseTest {
         createUser(user);
         long firstAccountId = (new UserSteps(user).createAccount()).getId();
         long secondAccountId = (new UserSteps(user).createAccount()).getId();
-
 
         UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
         depositRequest.setId(firstAccountId);
@@ -246,6 +252,11 @@ public class TransferMoneyUserTest extends BaseTest {
 
         softly.assertThat(userAccounts.getLast().getBalance())
                 .isEqualTo(0);
+
+        AccountDao firstAccountFromDB = DataBaseSteps.getAccountById(firstAccountId);
+        AccountDao secondAccountFromDB = DataBaseSteps.getAccountById(secondAccountId);
+        softly.assertThat(firstAccountFromDB.getBalance()).isEqualTo(depositRequest.getBalance());
+        softly.assertThat(secondAccountFromDB.getBalance()).isEqualTo(0);
     }
 
     @Test
@@ -279,5 +290,10 @@ public class TransferMoneyUserTest extends BaseTest {
 
         softly.assertThat(userAccounts.getLast().getBalance())
                 .isEqualTo(0);
+
+        AccountDao firstAccountFromDB = DataBaseSteps.getAccountById(firstAccountId);
+        AccountDao secondAccountFromDB = DataBaseSteps.getAccountById(secondAccountId);
+        softly.assertThat(firstAccountFromDB.getBalance()).isEqualTo(depositRequest.getBalance());
+        softly.assertThat(secondAccountFromDB.getBalance()).isEqualTo(0);
     }
 }

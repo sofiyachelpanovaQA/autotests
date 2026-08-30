@@ -1,5 +1,7 @@
 package iteration1.api;
 
+import api.dao.UserDao;
+import api.dao.comparison.DaoAndModelAssertions;
 import api.generators.InvalidPasswordType;
 import api.generators.InvalidUsernameType;
 import api.generators.RandomData;
@@ -7,6 +9,7 @@ import api.generators.RandomModelGenerator;
 import api.models.request_models.CreateUserRequestModel;
 import api.models.response_models.CreateUserResponseModel;
 import api.models.response_models.UsersResponseModel;
+import api.steps.DataBaseSteps;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -38,6 +41,9 @@ public class CreateUserTest extends BaseTest {
         UsersResponseModel[] users = AdminSteps.getUsers();
 
         softly.assertThat(users).extracting(UsersResponseModel::getId).contains(createUserResponse.getId());
+
+        UserDao userDao = DataBaseSteps.getUserByUsername(user.getUsername());
+        DaoAndModelAssertions.assertThat(createUserResponse, userDao).match();
     }
 
 
@@ -65,6 +71,9 @@ public class CreateUserTest extends BaseTest {
 
         UsersResponseModel[] users = AdminSteps.getUsers();
         softly.assertThat(users).extracting(UsersResponseModel::getUsername).doesNotContain(user.getUsername());
+
+        UserDao userDao = DataBaseSteps.getUserByUsername(user.getUsername());
+        softly.assertThat(userDao).isNull();
     }
 
     public static Stream<Arguments> passwordInvalidData() {
@@ -93,5 +102,8 @@ public class CreateUserTest extends BaseTest {
 
         UsersResponseModel[] users = AdminSteps.getUsers();
         softly.assertThat(users).extracting(UsersResponseModel::getUsername).doesNotContain(user.getUsername());
+
+        UserDao userDao = DataBaseSteps.getUserByUsername(user.getUsername());
+        softly.assertThat(userDao).isNull();
     }
 }

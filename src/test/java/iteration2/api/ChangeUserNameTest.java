@@ -1,8 +1,12 @@
 package iteration2.api;
 
+import api.dao.UserDao;
+import api.dao.comparison.DaoAndModelAssertions;
 import api.generators.InvalidNameType;
 import api.generators.RandomData;
 import api.generators.RandomModelGenerator;
+import api.models.response_models.UpdateProfileResponseModel;
+import api.steps.DataBaseSteps;
 import iteration1.api.BaseTest;
 import api.models.request_models.CreateUserRequestModel;
 import api.models.request_models.UpdateProfileRequestModel;
@@ -14,7 +18,6 @@ import api.skelethon.Endpoint;
 import api.skelethon.requesters.CrudRequester;
 import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
-import api.steps.AdminSteps;
 import api.steps.UserSteps;
 
 import java.util.stream.Stream;
@@ -27,10 +30,13 @@ public class ChangeUserNameTest extends BaseTest {
         createUser(user);
         UpdateProfileRequestModel request = RandomModelGenerator.generate(UpdateProfileRequestModel.class);
 
-        new UserSteps(user).updateProfile(request);
+        UpdateProfileResponseModel updateProfileResponse = new UserSteps(user).updateProfile(request);
 
         softly.assertThat(new UserSteps(user).getProfile().getName())
                 .isEqualTo(request.getName());
+
+        UserDao userDao = DataBaseSteps.getUserByUsername(user.getUsername());
+        DaoAndModelAssertions.assertThat(updateProfileResponse.getCustomer(), userDao);
     }
 
     public static Stream<Arguments> nameInvalidData() {
@@ -64,5 +70,10 @@ public class ChangeUserNameTest extends BaseTest {
                 Endpoint.UPDATE_PROFILE,
                 ResponseSpecs.requestReturnsBadRequestBecauseOfIncorrectName()
         ).put(request);
+
+        softly.assertThat(new UserSteps(user).getProfile().getName()).isNull();
+
+        UserDao userDao = DataBaseSteps.getUserByUsername(user.getUsername());
+        softly.assertThat(userDao.getName()).isNull();
     }
 }

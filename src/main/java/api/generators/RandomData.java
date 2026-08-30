@@ -62,7 +62,7 @@ public class RandomData {
     }
 
     public static double getAmount() {
-        return Math.random() * 10000 + 1;
+        return Math.round((Math.random() * 10000 + 1) * 10 / 10);
     }
 
 

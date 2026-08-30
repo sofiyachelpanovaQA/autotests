@@ -10,9 +10,7 @@ import api.skelethon.Endpoint;
 import api.skelethon.requesters.ValidatedCrudRequester;
 import api.specs.RequestSpecs;
 import api.specs.ResponseSpecs;
-import common.storage.SessionStorage;
 
-import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 
 import static org.awaitility.Awaitility.await;
@@ -40,12 +38,12 @@ public class UserSteps {
                 .post(request);
     }
 
-    public static TransactionResponseModel[] getTransactions(CreateUserRequestModel user, long id) {
+    public TransactionResponseModel[] getTransactions(long accountId) {
         return new ValidatedCrudRequester<TransactionResponseModel[]>(
                 RequestSpecs.authAsUser(user),
                 Endpoint.GET_TRANSACTIONS,
                 ResponseSpecs.requestReturnsOK())
-                .get(id, "accountId");
+                .get(accountId, "accountId");
     }
 
     public static UserTransferMoneyResponse transfer(CreateUserRequestModel user, UserTransferMoneyRequest request) {

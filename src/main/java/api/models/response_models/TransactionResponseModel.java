@@ -14,5 +14,8 @@ public class TransactionResponseModel {
     private double amount;
     private String type;
     private String timestamp;
+    private String relatedAccount;
     private long relatedAccountId;
+    private double amountAsDouble;
+    private String timestampAsString;
 }

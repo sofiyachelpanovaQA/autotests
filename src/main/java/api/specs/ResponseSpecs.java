@@ -71,13 +71,13 @@ public class ResponseSpecs {
             case LESS_THEN_MIN:
                 return defaultResponseBuilder()
                         .expectStatusCode(HttpStatus.SC_BAD_REQUEST)
-                        .expectBody(Matchers.equalTo("Deposit amount must be at least 0.01"))
+                        .expectBody(Matchers.equalTo("Invalid account or amount"))
                         .build();
 
             case MORE_THEN_MAX:
                 return defaultResponseBuilder()
                         .expectStatusCode(HttpStatus.SC_BAD_REQUEST)
-                        .expectBody(Matchers.equalTo("Deposit amount cannot exceed 5000"))
+                        .expectBody(Matchers.equalTo("Deposit amount exceeds the 5000 limit"))
                         .build();
             default:
                 throw new IllegalArgumentException();
@@ -90,7 +90,7 @@ public class ResponseSpecs {
             case LESS_THEN_MIN:
                 return defaultResponseBuilder()
                         .expectStatusCode(HttpStatus.SC_BAD_REQUEST)
-                        .expectBody(Matchers.equalTo("Transfer amount must be at least 0.01"))
+                        .expectBody(Matchers.equalTo("Invalid transfer: insufficient funds or invalid accounts"))
                         .build();
 
             case MORE_THEN_MAX:
