@@ -11,6 +11,6 @@ import api.models.BaseModel;
 @NoArgsConstructor
 @Builder
 public class UserDepositMoneyRequestModel extends BaseModel {
-    private long id;
-    private double balance;
+    private long accountId;
+    private double amount;
 }

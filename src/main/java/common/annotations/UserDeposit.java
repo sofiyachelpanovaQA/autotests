@@ -9,5 +9,6 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 public @interface UserDeposit {
     int value() default 1;
+    int user() default 1;
     int accountPosition() default 1;
 }

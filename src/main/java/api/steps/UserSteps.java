@@ -82,4 +82,18 @@ public class UserSteps {
                 ResponseSpecs.requestReturnsOK())
                 .get();
     }
+
+    public UserTransferMoneyResponse transferWithFraudCheck(Long senderAccountId, Long receiverAccountId, double amount) {
+        UserTransferMoneyRequest transferRequest = UserTransferMoneyRequest.builder()
+                    .senderAccountId(senderAccountId)
+                    .receiverAccountId(receiverAccountId)
+                    .amount(amount)
+                    .description("Test transfer with fraud check")
+                    .build();
+
+            return new ValidatedCrudRequester<UserTransferMoneyResponse>(
+                    RequestSpecs.authAsUser(user),
+                    Endpoint.TRANSFER_WITH_FRAUD_CHECK,
+                    ResponseSpecs.requestReturnsOK()).post(transferRequest);
+    }
 }

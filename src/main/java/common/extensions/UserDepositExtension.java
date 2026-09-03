@@ -13,9 +13,11 @@ public class UserDepositExtension implements BeforeEachCallback {
         UserDeposit annotation = extensionContext.getRequiredTestMethod().getAnnotation(UserDeposit.class);
         if (annotation != null) {
             int depositCount = annotation.value();
+            int userPosition = annotation.user();
+            int accountPosition = annotation.accountPosition();
             UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            depositRequest.setBalance(5000);
-            depositRequest.setId(SessionStorage.getAccount(annotation.accountPosition()).getId());
+            depositRequest.setAmount(5000);
+            depositRequest.setAccountId(SessionStorage.getAccountsByUserNumber(userPosition).get(accountPosition - 1).getId());
 
             for (int i = 0; i < depositCount; i++) {
                 SessionStorage.getSteps().depositMoney(depositRequest);

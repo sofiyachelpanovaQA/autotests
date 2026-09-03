@@ -30,10 +30,43 @@ Content-Type: application/json
 authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
 
 {
-  "id": 19,
-  "balance": 5001
+  "accountId": 21,
+  "amount": 1000.00
+}
+
+### Positive:
+POST http://localhost:4111/api/v1/accounts/transfer-with-fraud-check
+Content-Type: application/json
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
+
+{
+    "senderAccountId": 21,
+    "receiverAccountId": 223,
+    "amount": 3183.0,
+    "description": "Test transfer with fraud check"
+}
+
+### Positive:
+POST http://localhost:4112/fraud-check
+Content-Type: application/json
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
+
+{
+  "transactionId":262,
+  "amount":4483.0,
+  "accountId":224,
+  "accountNumber":"ACC0BA2D0BA",
+  "customerId":238,
+  "transactionType":"TRANSFER_OUT",
+  "timestamp":[2026,9,2,20,11,40,273998880],
+  "relatedAccountId":225,
+  "relatedAccountNumber":"ACCE69739EF"
 }
 //Unauthorized access to account
+###
+GET http://localhost:4111/api/v1/accounts/fraud-check/292
+Content-Type: application/json
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
 
 ### Positive: User1 can get his transactions
 GET http://localhost:4111/api/v1/accounts/19/transactions
@@ -75,10 +108,10 @@ authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
 ### Positive: User can change profile name
 PUT http://localhost:4111/api/v1/customer/profile
 Content-Type: application/json
-authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
+Authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
 
 {
-  "name": "gg gBbifprEmHZ"
+  "name": "Name Namet"
 }
 
 ### Positive: User can change profile name (double name)
@@ -212,7 +245,7 @@ authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
 ### Get customer accounts
 GET http://localhost:4111/api/v1/customer/accounts
 Content-Type: application/json
-authorization: Basic QnFrTVVEQTpNQk10bXJpcjAxNiQ=
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
 
 ### Get customer profile
 GET http://localhost:4111/api/v1/customer/profile

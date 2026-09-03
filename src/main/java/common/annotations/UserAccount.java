@@ -9,4 +9,5 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 public @interface UserAccount {
     int value() default 1;
+    int user() default 1;
 }

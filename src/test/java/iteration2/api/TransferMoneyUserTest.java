@@ -39,8 +39,8 @@ public class TransferMoneyUserTest extends BaseTest {
         long secondAccountId = (new UserSteps(user).createAccount()).getId();
 
         UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        depositRequest.setId(firstAccountId);
-        depositRequest.setBalance(5000);
+        depositRequest.setAccountId(firstAccountId);
+        depositRequest.setAmount(5000);
         Repeat.repeat(3, () -> new UserSteps(user).depositMoney(depositRequest));
 
         UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
@@ -76,8 +76,8 @@ public class TransferMoneyUserTest extends BaseTest {
 
 
         UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        depositRequest.setId(userSenderAccountId);
-        depositRequest.setBalance(5000);
+        depositRequest.setAccountId(userSenderAccountId);
+        depositRequest.setAmount(5000);
         Repeat.repeat(3, () -> new UserSteps(userSender).depositMoney(depositRequest));
 
         UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
@@ -115,8 +115,8 @@ public class TransferMoneyUserTest extends BaseTest {
 
 
         UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        depositRequest.setId(firstAccountId);
-        depositRequest.setBalance(5000);
+        depositRequest.setAccountId(firstAccountId);
+        depositRequest.setAmount(5000);
         Repeat.repeat(3, () -> new UserSteps(user).depositMoney(depositRequest));
 
         UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
@@ -151,13 +151,13 @@ public class TransferMoneyUserTest extends BaseTest {
         long secondAccountId = (new UserSteps(user).createAccount()).getId();
 
         UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        depositRequest.setId(firstAccountId);
+        depositRequest.setAccountId(firstAccountId);
         new UserSteps(user).depositMoney(depositRequest);
 
         UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
         request.setSenderAccountId(firstAccountId);
         request.setReceiverAccountId(secondAccountId);
-        request.setAmount(depositRequest.getBalance());
+        request.setAmount(depositRequest.getAmount());
 
         UserTransferMoneyResponse userTransferMoneyResponse = UserSteps.transfer(user, request);
 
@@ -187,8 +187,8 @@ public class TransferMoneyUserTest extends BaseTest {
 
 
         UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        depositRequest.setId(firstAccountId);
-        depositRequest.setBalance(5000);
+        depositRequest.setAccountId(firstAccountId);
+        depositRequest.setAmount(5000);
         Repeat.repeat(10, () -> new UserSteps(user).depositMoney(depositRequest));
         int repeatCount = RandomUtils.nextInt(0, 6);
 
@@ -229,7 +229,7 @@ public class TransferMoneyUserTest extends BaseTest {
         long secondAccountId = (new UserSteps(user).createAccount()).getId();
 
         UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        depositRequest.setId(firstAccountId);
+        depositRequest.setAccountId(firstAccountId);
         new UserSteps(user).depositMoney(depositRequest);
 
         UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
@@ -248,14 +248,14 @@ public class TransferMoneyUserTest extends BaseTest {
                 .toList();
 
         softly.assertThat(userAccounts.getFirst().getBalance())
-                .isEqualTo(depositRequest.getBalance());
+                .isEqualTo(depositRequest.getAmount());
 
         softly.assertThat(userAccounts.getLast().getBalance())
                 .isEqualTo(0);
 
         AccountDao firstAccountFromDB = DataBaseSteps.getAccountById(firstAccountId);
         AccountDao secondAccountFromDB = DataBaseSteps.getAccountById(secondAccountId);
-        softly.assertThat(firstAccountFromDB.getBalance()).isEqualTo(depositRequest.getBalance());
+        softly.assertThat(firstAccountFromDB.getBalance()).isEqualTo(depositRequest.getAmount());
         softly.assertThat(secondAccountFromDB.getBalance()).isEqualTo(0);
     }
 
@@ -267,13 +267,13 @@ public class TransferMoneyUserTest extends BaseTest {
         long secondAccountId = (new UserSteps(user).createAccount()).getId();
 
         UserDepositMoneyRequestModel depositRequest = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        depositRequest.setId(firstAccountId);
+        depositRequest.setAccountId(firstAccountId);
         new UserSteps(user).depositMoney(depositRequest);
 
         UserTransferMoneyRequest request = RandomModelGenerator.generate(UserTransferMoneyRequest.class);
         request.setSenderAccountId(firstAccountId);
         request.setReceiverAccountId(secondAccountId);
-        request.setAmount(depositRequest.getBalance() + 0.01);
+        request.setAmount(depositRequest.getAmount() + 0.01);
 
         new CrudRequester(
                 RequestSpecs.authAsUser(user),
@@ -286,14 +286,14 @@ public class TransferMoneyUserTest extends BaseTest {
                 .toList();
 
         softly.assertThat(userAccounts.getFirst().getBalance())
-                .isEqualTo(depositRequest.getBalance());
+                .isEqualTo(depositRequest.getAmount());
 
         softly.assertThat(userAccounts.getLast().getBalance())
                 .isEqualTo(0);
 
         AccountDao firstAccountFromDB = DataBaseSteps.getAccountById(firstAccountId);
         AccountDao secondAccountFromDB = DataBaseSteps.getAccountById(secondAccountId);
-        softly.assertThat(firstAccountFromDB.getBalance()).isEqualTo(depositRequest.getBalance());
+        softly.assertThat(firstAccountFromDB.getBalance()).isEqualTo(depositRequest.getAmount());
         softly.assertThat(secondAccountFromDB.getBalance()).isEqualTo(0);
     }
 }

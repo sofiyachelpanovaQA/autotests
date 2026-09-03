@@ -16,5 +16,7 @@ public class UserDepositMoneyResponseModel extends BaseModel {
     private long id;
     private String accountNumber;
     private double balance;
+    private double depositAmount;
+    private long transactionId;
     private List<TransactionResponseModel> transactions;
 }

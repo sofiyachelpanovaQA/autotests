@@ -42,7 +42,7 @@ public class DepositMoneyUserUiTest extends BaseUiTest {
                 () -> {
             long accountId = userSteps.createAccount().getId();
             UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-            request.setId(accountId);
+            request.setAccountId(accountId);
             userSteps.depositMoney(request);
         });
         AccountsResponseModel[] expectedAccountList = userSteps.getAccounts();

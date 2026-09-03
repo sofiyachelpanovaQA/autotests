@@ -30,8 +30,10 @@ public class UserSessionExtension implements BeforeEachCallback {
             }
             SessionStorage.addUsers(users);
             int authAsUser = annotation.auth();
-            BasePage.authAsUser(SessionStorage.getUser(authAsUser));
 
+            if (annotation.uiAuth()) {
+                BasePage.authAsUser(SessionStorage.getUser(authAsUser));
             }
         }
+    }
 }

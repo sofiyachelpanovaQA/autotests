@@ -3,18 +3,17 @@ package iteration1.api;
 import api.models.request_models.CreateUserRequestModel;
 import api.models.response_models.CreateUserResponseModel;
 import api.steps.AdminSteps;
-import common.extensions.TimingExtension;
+import common.extensions.*;
 import common.storage.SessionStorage;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.util.ArrayList;
-import java.util.List;
-
 @ExtendWith(TimingExtension.class)
+@ExtendWith(UserSessionExtension.class)
+@ExtendWith(UserAccountExtension.class)
+@ExtendWith(UserDepositExtension.class)
 public class BaseTest {
     protected SoftAssertions softly;
 

@@ -37,8 +37,8 @@ public class DepositMoneyUserTest extends BaseTest {
         long accountId = (new UserSteps(user).createAccount()).getId();
 
         UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        request.setId(accountId);
-        double amount = request.getBalance();
+        request.setAccountId(accountId);
+        double amount = request.getAmount();
         UserDepositMoneyResponseModel userDepositMoneyResponse = new UserSteps(user).depositMoney(request);
 
         TransactionResponseModel transactionFromDepositMoneyResponse = userDepositMoneyResponse.getTransactions().getLast();
@@ -70,8 +70,8 @@ public class DepositMoneyUserTest extends BaseTest {
 
 
         UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        request.setId(accountId);
-        double amount = request.getBalance();
+        request.setAccountId(accountId);
+        double amount = request.getAmount();
 
         repeat(repeatCount, () -> new UserSteps(user).depositMoney(request));
 
@@ -95,8 +95,8 @@ public class DepositMoneyUserTest extends BaseTest {
         long accountId = (new UserSteps(user).createAccount()).getId();
 
         UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        request.setId(accountId);
-        request.setBalance(amount);
+        request.setAccountId(accountId);
+        request.setAmount(amount);
 
         UserDepositMoneyResponseModel userDepositMoneyResponse = new UserSteps(user).depositMoney(request);
         TransactionResponseModel transactionFromDepositMoneyResponse = userDepositMoneyResponse.getTransactions().getLast();
@@ -128,8 +128,8 @@ public class DepositMoneyUserTest extends BaseTest {
         int transactionsCountBefore = new UserSteps(user).getTransactions(accountId).length;
 
         UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        request.setId(accountId);
-        request.setBalance(amount);
+        request.setAccountId(accountId);
+        request.setAmount(amount);
 
         new CrudRequester(
                 RequestSpecs.authAsUser(user),
@@ -154,8 +154,8 @@ public class DepositMoneyUserTest extends BaseTest {
         int transactionsCountBefore = Arrays.stream(new UserSteps(user).getTransactions(accountId)).toList().size();
 
         UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        request.setId(accountId);
-        request.setBalance(amount);
+        request.setAccountId(accountId);
+        request.setAmount(amount);
 
         new CrudRequester(
                 RequestSpecs.authAsUser(user),
@@ -180,7 +180,7 @@ public class DepositMoneyUserTest extends BaseTest {
         int transactionsCountBefore = Arrays.stream(new UserSteps(user).getTransactions(accountId)).toList().size();
 
         UserDepositMoneyRequestModel request = RandomModelGenerator.generate(UserDepositMoneyRequestModel.class);
-        request.setId(RandomData.getRandomIdWithException(accountId));
+        request.setAccountId(RandomData.getRandomIdWithException(accountId));
 
         new CrudRequester(
                 RequestSpecs.authAsUser(user),
