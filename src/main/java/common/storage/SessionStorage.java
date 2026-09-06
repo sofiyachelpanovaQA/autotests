@@ -86,7 +86,12 @@ public class SessionStorage {
 
     public static void clear() {
         INSTANCE.get().userStepsMap.clear();
+        INSTANCE.get().accounts.clear();
         INSTANCE.get().ids.clear();
+    }
+
+    public static void remove() {
+        INSTANCE.remove();
     }
 
 }

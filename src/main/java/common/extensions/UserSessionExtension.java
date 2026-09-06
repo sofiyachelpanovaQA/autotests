@@ -20,6 +20,7 @@ public class UserSessionExtension implements BeforeEachCallback {
         if (annotation != null) {
             int userCount = annotation.value();
             SessionStorage.clear();
+            SessionStorage.remove();
 
             List<CreateUserRequestModel> users = new LinkedList<>();
 
