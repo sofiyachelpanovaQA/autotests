@@ -1,0 +1,221 @@
+### Positive: Admin can create new user
+POST http://localhost:4111/api/v1/admin/users
+Content-Type: application/json
+Authorization: Basic YWRtaW46YWRtaW4=
+
+{
+  "username": "Sonya002",
+  "password": "Password!11",
+  "role": "USER"
+}
+
+### Positive: User1 login (user get auth token)
+POST http://localhost:4111/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "Sonya002",
+  "password": "Password!11"
+}
+
+### Positive: User1 can create new bank account
+POST http://localhost:4111/api/v1/accounts
+Content-Type: application/json
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
+
+
+### Positive: User1 can deposit money into his account (5000 rub)
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
+
+{
+  "id": 19,
+  "balance": 5001
+}
+//Unauthorized access to account
+
+### Positive: User1 can get his transactions
+GET http://localhost:4111/api/v1/accounts/19/transactions
+Content-Type: application/json
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
+
+### Positive: User1 can deposit money into his account (0.01 rub)
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "id": 1,
+  "balance": 0.01
+}
+
+### Positive: User1 can transfer money to his another deposit
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
+
+{
+  "senderAccountId": 19,
+  "receiverAccountId": 20,
+  "amount": 10000
+}
+
+### Positive: User can transfer money to another user2's deposit
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 10,
+  "amount": 50
+}
+
+### Positive: User can change profile name
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
+
+{
+  "name": "gg gBbifprEmHZ"
+}
+
+### Positive: User can change profile name (double name)
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "name": "Анна Мария Мармеладова"
+}
+
+### Positive: User can change profile name (double surname)
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "name": "Анна Гусева-Лебедева"
+}
+
+### Negative: User1 can't deposit money into his account (5001 rub)
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "id": 1,
+  "balance": 5001
+}
+
+### Negative: User1 can't deposit money into his account (0 rub)
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "id": 1,
+  "balance": 0
+}
+
+### Negative: User1 can't deposit money into his account (0.001 rub)
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "id": 1,
+  "balance": 0.001
+}
+
+### Negative: User1 can't deposit money into his account (-100 rub)
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "id": 1,
+  "balance": -100
+}
+
+### Negative: User1 can't deposit money into his account (-100 rub)
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "id": 1,
+  "balance": -100
+}
+
+### Negative: User1 can't deposit money into user2's account
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "id": 7,
+  "balance": 100
+}
+
+### Negative: User1 can't deposit money into non-existent account
+POST http://localhost:4111/api/v1/accounts/deposit
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "id": 100,
+  "balance": 100
+}
+
+### Negative: User can't transfer money more than 10000 rub
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "senderAccountId": 1,
+  "receiverAccountId": 10,
+  "amount": 10000.01
+}
+
+### Negative: User can't transfer money more than he has
+POST http://localhost:4111/api/v1/accounts/transfer
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "senderAccountId": 9,
+  "receiverAccountId": 10,
+  "amount": 10000
+}
+
+### Negative: User can't change profile name (enter only name)
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "name": "Анна"
+}
+
+### Negative: User can't change profile name (empty name)
+PUT http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+authorization: Basic U29ueWEwMDE6UGFzc3dvcmQhMTE=
+
+{
+  "name": "gBbifprEmHZ bemLxdr"
+}
+
+### Get customer accounts
+GET http://localhost:4111/api/v1/customer/accounts
+Content-Type: application/json
+authorization: Basic QnFrTVVEQTpNQk10bXJpcjAxNiQ=
+
+### Get customer profile
+GET http://localhost:4111/api/v1/customer/profile
+Content-Type: application/json
+authorization: Basic U29ueWEwMDI6UGFzc3dvcmQhMTE=
+
