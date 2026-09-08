@@ -56,12 +56,12 @@ public class FraudCheckWireMockExtension implements BeforeEachCallback, AfterEac
                             "  \"requiresManualReview\": %s,\n" +
                             "  \"additionalVerificationRequired\": %s\n" +
                             "}",
-                    config.status(),
-                    config.decision(),
-                    config.riskScore(),
-                    config.reason(),
-                    config.requiresManualReview(),
-                    config.additionalVerificationRequired());
+                    config.value().getStatus(),
+                    config.value().getDecision(),
+                    config.value().getFraudRiskScore(),
+                    config.value().getFraudReason(),
+                    config.value().isRequiresManualReview(),
+                    config.value().isRequiresVerification());
 
             // Mock the fraud detection service endpoint
             stubFor(post(urlPathMatching(config.endpoint()))

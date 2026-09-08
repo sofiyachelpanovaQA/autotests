@@ -4,14 +4,11 @@ import api.generators.RandomData;
 import api.models.*;
 import api.models.response_models.UserTransferMoneyResponse;
 import api.steps.UserSteps;
-import common.annotations.UserAccount;
-import common.annotations.UserDeposit;
-import common.annotations.UserSession;
+import common.annotations.*;
 import common.extensions.FraudCheckWireMockExtension;
 import common.extensions.TimingExtension;
 import common.storage.SessionStorage;
 import iteration1.api.BaseTest;
-import common.annotations.FraudCheckMock;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -21,10 +18,7 @@ import java.util.Arrays;
 public class TransferWithFraudCheckTest extends BaseTest {
 
     @Test
-    @FraudCheckMock(
-        status = "SUCCESS",
-        decision = "APPROVED"
-    )
+    @FraudCheckMock(FraudScenario.APPROVED)
     @UserSession(value = 2, uiAuth = false)
     @UserAccount(user = 2)
     @UserDeposit(user = 1, value = 2)
@@ -36,27 +30,25 @@ public class TransferWithFraudCheckTest extends BaseTest {
                         context.senderAccountId,
                         context.receiverAccountId,
                         context.amount);
+
         softly.assertThat(response).isNotNull();
 
         assertTransferResponse(
                 response,
                 context,
-                "APPROVED",
-                "Transfer approved and processed immediately",
-                0.2,
-                "Low risk transaction",
-                false,
-                false
+                FraudScenario.APPROVED.getDecision(),
+                FraudScenario.APPROVED.getMessage(),
+                FraudScenario.APPROVED.getFraudRiskScore(),
+                FraudScenario.APPROVED.getFraudReason(),
+                FraudScenario.APPROVED.isRequiresManualReview(),
+                FraudScenario.APPROVED.isRequiresVerification()
         );
 
         assertBalancesChanged(context);
     }
 
     @Test
-    @FraudCheckMock(
-            status = "SUCCESS",
-            decision = "BLOCKED"
-    )
+    @FraudCheckMock(FraudScenario.BLOCKED)
     @UserSession(value = 2, uiAuth = false)
     @UserAccount(user = 2)
     @UserDeposit(user = 1, value = 2)
@@ -73,22 +65,18 @@ public class TransferWithFraudCheckTest extends BaseTest {
         assertTransferResponse(
                 response,
                 context,
-                "BLOCKED",
-                "Transfer blocked due to fraud detection",
-                0.2,
-                "Low risk transaction",
-                false,
-                false
+                FraudScenario.BLOCKED.getDecision(),
+                FraudScenario.BLOCKED.getMessage(),
+                FraudScenario.BLOCKED.getFraudRiskScore(),
+                FraudScenario.BLOCKED.getFraudReason(),
+                FraudScenario.BLOCKED.isRequiresManualReview(),
+                FraudScenario.BLOCKED.isRequiresVerification()
         );
         assertBalancesUnchanged(context);
     }
 
     @Test
-    @FraudCheckMock(
-            status = "SUCCESS",
-            decision = "REVIEW_REQUIRED",
-            requiresManualReview = true
-    )
+    @FraudCheckMock(FraudScenario.MANUAL_REVIEW_REQUIRED)
     @UserSession(value = 2, uiAuth = false)
     @UserAccount(user = 2)
     @UserDeposit(user = 1, value = 2)
@@ -105,22 +93,18 @@ public class TransferWithFraudCheckTest extends BaseTest {
         assertTransferResponse(
                 response,
                 context,
-                "MANUAL_REVIEW_REQUIRED",
-                "Transfer requires manual review",
-                0.2,
-                "Low risk transaction",
-                true,
-                false
+                FraudScenario.MANUAL_REVIEW_REQUIRED.getStatus(),
+                FraudScenario.MANUAL_REVIEW_REQUIRED.getMessage(),
+                FraudScenario.MANUAL_REVIEW_REQUIRED.getFraudRiskScore(),
+                FraudScenario.MANUAL_REVIEW_REQUIRED.getFraudReason(),
+                FraudScenario.MANUAL_REVIEW_REQUIRED.isRequiresManualReview(),
+                FraudScenario.MANUAL_REVIEW_REQUIRED.isRequiresVerification()
         );
         assertBalancesUnchanged(context);
     }
 
     @Test
-    @FraudCheckMock(
-            status = "SUCCESS",
-            decision = "VERIFICATION_REQUIRED",
-            additionalVerificationRequired = true
-    )
+    @FraudCheckMock(FraudScenario.VERIFICATION_REQUIRED)
     @UserSession(value = 2, uiAuth = false)
     @UserAccount(user = 2)
     @UserDeposit(user = 1, value = 2)
@@ -137,20 +121,18 @@ public class TransferWithFraudCheckTest extends BaseTest {
         assertTransferResponse(
                 response,
                 context,
-                "VERIFICATION_REQUIRED",
-                "Additional verification required",
-                0.2,
-                "Low risk transaction",
-                false,
-                true
+                FraudScenario.VERIFICATION_REQUIRED.getStatus(),
+                FraudScenario.VERIFICATION_REQUIRED.getMessage(),
+                FraudScenario.VERIFICATION_REQUIRED.getFraudRiskScore(),
+                FraudScenario.VERIFICATION_REQUIRED.getFraudReason(),
+                FraudScenario.VERIFICATION_REQUIRED.isRequiresManualReview(),
+                FraudScenario.VERIFICATION_REQUIRED.isRequiresVerification()
         );
         assertBalancesUnchanged(context);
     }
 
     @Test
-    @FraudCheckMock(
-            isConnectionError = true
-    )
+    @FraudCheckMock(value = FraudScenario.SERVER_ERROR, isConnectionError = true)
     @UserSession(value = 2, uiAuth = false)
     @UserAccount(user = 2)
     @UserDeposit(user = 1, value = 2)
@@ -167,12 +149,12 @@ public class TransferWithFraudCheckTest extends BaseTest {
         assertTransferResponse(
                 response,
                 context,
-                "MANUAL_REVIEW_REQUIRED",
-                "Transfer requires manual review",
-                0.5,
-                "Unexpected error during fraud check: 500 Server Error: \"Connection Error\"",
-                true,
-                false
+                FraudScenario.SERVER_ERROR.getStatus(),
+                FraudScenario.SERVER_ERROR.getMessage(),
+                FraudScenario.SERVER_ERROR.getFraudRiskScore(),
+                FraudScenario.SERVER_ERROR.getFraudReason(),
+                FraudScenario.SERVER_ERROR.isRequiresManualReview(),
+                FraudScenario.SERVER_ERROR.isRequiresVerification()
         );
         assertBalancesUnchanged(context);
     }
